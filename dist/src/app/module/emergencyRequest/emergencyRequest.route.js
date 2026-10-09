@@ -1,0 +1,21 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.EmergencyRequestRoutes = void 0;
+const express_1 = require("express");
+const checkAuth_1 = require("../../middleware/checkAuth");
+const rateLimiter_1 = require("../../middleware/rateLimiter");
+const validateRequest_1 = require("../../middleware/validateRequest");
+const emergencyRequest_controller_1 = require("./emergencyRequest.controller");
+const emergencyRequest_validation_1 = require("./emergencyRequest.validation");
+const enums_1 = require("../../../../prisma/generated/prisma/enums");
+const router = (0, express_1.Router)();
+router.post("/", (0, checkAuth_1.auth)(enums_1.Role.USER), rateLimiter_1.emergencyRequestLimiter, (0, validateRequest_1.validateRequest)(emergencyRequest_validation_1.EmergencyRequestValidation.CreateEmergencyRequestZodSchema), emergencyRequest_controller_1.EmergencyRequestController.createRequest);
+router.get("/", (0, checkAuth_1.auth)(enums_1.Role.ADMIN), emergencyRequest_controller_1.EmergencyRequestController.getAllRequests);
+router.get("/my-requests", (0, checkAuth_1.auth)(enums_1.Role.USER), emergencyRequest_controller_1.EmergencyRequestController.getMyRequests);
+router.get("/driver/assigned", (0, checkAuth_1.auth)(enums_1.Role.DRIVER), emergencyRequest_controller_1.EmergencyRequestController.getDriverAssignedRequests);
+router.get("/:requestId", (0, checkAuth_1.auth)(enums_1.Role.ADMIN, enums_1.Role.DRIVER, enums_1.Role.USER), emergencyRequest_controller_1.EmergencyRequestController.getSingleRequest);
+router.post("/:requestId/assign", (0, checkAuth_1.auth)(enums_1.Role.ADMIN), (0, validateRequest_1.validateRequest)(emergencyRequest_validation_1.EmergencyRequestValidation.AssignAmbulanceZodSchema), emergencyRequest_controller_1.EmergencyRequestController.assignAmbulance);
+router.patch("/:requestId/status", (0, checkAuth_1.auth)(enums_1.Role.DRIVER, enums_1.Role.ADMIN), (0, validateRequest_1.validateRequest)(emergencyRequest_validation_1.EmergencyRequestValidation.UpdateStatusZodSchema), emergencyRequest_controller_1.EmergencyRequestController.updateStatus);
+router.patch("/:requestId/cancel", (0, checkAuth_1.auth)(enums_1.Role.USER, enums_1.Role.ADMIN), (0, validateRequest_1.validateRequest)(emergencyRequest_validation_1.EmergencyRequestValidation.CancelRequestZodSchema), emergencyRequest_controller_1.EmergencyRequestController.cancelRequest);
+exports.EmergencyRequestRoutes = router;
+//# sourceMappingURL=emergencyRequest.route.js.map

@@ -1,0 +1,24 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.DriverRoutes = void 0;
+const express_1 = require("express");
+//import { Role } from "../../../generated/prisma";
+const checkAuth_1 = require("../../middleware/checkAuth");
+const validateRequest_1 = require("../../middleware/validateRequest");
+const driver_controller_1 = require("./driver.controller");
+const driver_validation_1 = require("./driver.validation");
+const enums_1 = require("../../../../prisma/generated/prisma/enums");
+const upload_1 = require("../../middleware/upload");
+const router = (0, express_1.Router)();
+router.post("/", (0, checkAuth_1.auth)(enums_1.Role.ADMIN), (0, validateRequest_1.validateRequest)(driver_validation_1.DriverValidation.CreateDriverZodSchema), driver_controller_1.DriverController.createDriver);
+router.get("/", (0, checkAuth_1.auth)(enums_1.Role.ADMIN), driver_controller_1.DriverController.getAllDrivers);
+router.get("/me", (0, checkAuth_1.auth)(enums_1.Role.DRIVER), driver_controller_1.DriverController.getMyDriverProfile);
+router.patch("/me/availability", (0, checkAuth_1.auth)(enums_1.Role.DRIVER), (0, validateRequest_1.validateRequest)(driver_validation_1.DriverValidation.UpdateAvailabilityZodSchema), driver_controller_1.DriverController.updateMyAvailability);
+router.patch("/me/location", (0, checkAuth_1.auth)(enums_1.Role.DRIVER), (0, validateRequest_1.validateRequest)(driver_validation_1.DriverValidation.UpdateLocationZodSchema), driver_controller_1.DriverController.updateMyLocation);
+router.get("/:driverId", (0, checkAuth_1.auth)(enums_1.Role.ADMIN), driver_controller_1.DriverController.getSingleDriver);
+router.patch("/:driverId", (0, checkAuth_1.auth)(enums_1.Role.ADMIN), (0, validateRequest_1.validateRequest)(driver_validation_1.DriverValidation.UpdateDriverZodSchema), driver_controller_1.DriverController.updateDriver);
+router.patch("/:driverId/verify", (0, checkAuth_1.auth)(enums_1.Role.ADMIN), (0, validateRequest_1.validateRequest)(driver_validation_1.DriverValidation.VerifyDriverZodSchema), driver_controller_1.DriverController.verifyDriver);
+router.patch("/me/license-photo", (0, checkAuth_1.auth)(enums_1.Role.DRIVER), upload_1.upload.single("licensePhoto"), driver_controller_1.DriverController.updateMyLicensePhoto);
+router.delete("/:driverId", (0, checkAuth_1.auth)(enums_1.Role.ADMIN), driver_controller_1.DriverController.softDeleteDriver);
+exports.DriverRoutes = router;
+//# sourceMappingURL=driver.route.js.map

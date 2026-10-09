@@ -1,0 +1,302 @@
+import type { IQuery } from "../../interfaces";
+import type { ICreateAmbulancePayload, IUpdateAmbulancePayload } from "./ambulance.interface";
+declare const createAmbulance: (payload: ICreateAmbulancePayload, adminId: string) => Promise<{
+    driver: ({
+        user: {
+            id: string;
+            name: string;
+            email: string;
+            phone: string | null;
+            googleId: string | null;
+            authProvider: import("../../../../prisma/generated/prisma/enums").AuthProvider;
+            emailVerified: boolean;
+            role: import("../../../../prisma/generated/prisma/enums").Role;
+            status: import("../../../../prisma/generated/prisma/enums").UserStatus;
+            needPasswordChange: boolean;
+            isDeleted: boolean;
+            deletedAt: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+    } & {
+        id: string;
+        licenseNumber: string;
+        licensePhoto: string | null;
+        yearsOfExperience: number;
+        verificationStatus: import("../../../../prisma/generated/prisma/enums").DriverVerificationStatus;
+        rejectionReason: string | null;
+        reviewedById: string | null;
+        reviewedAt: Date | null;
+        availability: import("../../../../prisma/generated/prisma/enums").DriverAvailability;
+        currentLat: number | null;
+        currentLng: number | null;
+        locationUpdatedAt: Date | null;
+        isDeleted: boolean;
+        deletedAt: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
+        userId: string;
+    }) | null;
+    homeHospital: {
+        id: string;
+        name: string;
+        address: string;
+        lat: number;
+        lng: number;
+        contactNumber: string;
+        hasEmergencyUnit: boolean;
+        bedCapacity: number;
+        isActive: boolean;
+        isDeleted: boolean;
+        deletedAt: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
+    } | null;
+} & {
+    id: string;
+    plateNumber: string;
+    type: import("../../../../prisma/generated/prisma/enums").AmbulanceType;
+    status: import("../../../../prisma/generated/prisma/enums").AmbulanceStatus;
+    currentLat: number | null;
+    currentLng: number | null;
+    locationUpdatedAt: Date | null;
+    isDeleted: boolean;
+    deletedAt: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
+    driverId: string | null;
+    homeHospitalId: string | null;
+}>;
+declare const getAllAmbulances: (query: IQuery) => Promise<{
+    data: ({
+        driver: ({
+            user: {
+                id: string;
+                name: string;
+                email: string;
+                phone: string | null;
+                googleId: string | null;
+                authProvider: import("../../../../prisma/generated/prisma/enums").AuthProvider;
+                emailVerified: boolean;
+                role: import("../../../../prisma/generated/prisma/enums").Role;
+                status: import("../../../../prisma/generated/prisma/enums").UserStatus;
+                needPasswordChange: boolean;
+                isDeleted: boolean;
+                deletedAt: Date | null;
+                createdAt: Date;
+                updatedAt: Date;
+            };
+        } & {
+            id: string;
+            licenseNumber: string;
+            licensePhoto: string | null;
+            yearsOfExperience: number;
+            verificationStatus: import("../../../../prisma/generated/prisma/enums").DriverVerificationStatus;
+            rejectionReason: string | null;
+            reviewedById: string | null;
+            reviewedAt: Date | null;
+            availability: import("../../../../prisma/generated/prisma/enums").DriverAvailability;
+            currentLat: number | null;
+            currentLng: number | null;
+            locationUpdatedAt: Date | null;
+            isDeleted: boolean;
+            deletedAt: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+            userId: string;
+        }) | null;
+        homeHospital: {
+            id: string;
+            name: string;
+            address: string;
+            lat: number;
+            lng: number;
+            contactNumber: string;
+            hasEmergencyUnit: boolean;
+            bedCapacity: number;
+            isActive: boolean;
+            isDeleted: boolean;
+            deletedAt: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+        } | null;
+    } & {
+        id: string;
+        plateNumber: string;
+        type: import("../../../../prisma/generated/prisma/enums").AmbulanceType;
+        status: import("../../../../prisma/generated/prisma/enums").AmbulanceStatus;
+        currentLat: number | null;
+        currentLng: number | null;
+        locationUpdatedAt: Date | null;
+        isDeleted: boolean;
+        deletedAt: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
+        driverId: string | null;
+        homeHospitalId: string | null;
+    })[];
+    meta: {
+        page: number;
+        limit: number;
+        total: number;
+        totalPages: number;
+    };
+}>;
+declare const getSingleAmbulance: (id: string) => Promise<{
+    driver: ({
+        user: {
+            id: string;
+            name: string;
+            email: string;
+            phone: string | null;
+            googleId: string | null;
+            authProvider: import("../../../../prisma/generated/prisma/enums").AuthProvider;
+            emailVerified: boolean;
+            role: import("../../../../prisma/generated/prisma/enums").Role;
+            status: import("../../../../prisma/generated/prisma/enums").UserStatus;
+            needPasswordChange: boolean;
+            isDeleted: boolean;
+            deletedAt: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+    } & {
+        id: string;
+        licenseNumber: string;
+        licensePhoto: string | null;
+        yearsOfExperience: number;
+        verificationStatus: import("../../../../prisma/generated/prisma/enums").DriverVerificationStatus;
+        rejectionReason: string | null;
+        reviewedById: string | null;
+        reviewedAt: Date | null;
+        availability: import("../../../../prisma/generated/prisma/enums").DriverAvailability;
+        currentLat: number | null;
+        currentLng: number | null;
+        locationUpdatedAt: Date | null;
+        isDeleted: boolean;
+        deletedAt: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
+        userId: string;
+    }) | null;
+    homeHospital: {
+        id: string;
+        name: string;
+        address: string;
+        lat: number;
+        lng: number;
+        contactNumber: string;
+        hasEmergencyUnit: boolean;
+        bedCapacity: number;
+        isActive: boolean;
+        isDeleted: boolean;
+        deletedAt: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
+    } | null;
+} & {
+    id: string;
+    plateNumber: string;
+    type: import("../../../../prisma/generated/prisma/enums").AmbulanceType;
+    status: import("../../../../prisma/generated/prisma/enums").AmbulanceStatus;
+    currentLat: number | null;
+    currentLng: number | null;
+    locationUpdatedAt: Date | null;
+    isDeleted: boolean;
+    deletedAt: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
+    driverId: string | null;
+    homeHospitalId: string | null;
+}>;
+declare const updateAmbulance: (id: string, payload: IUpdateAmbulancePayload) => Promise<{
+    driver: ({
+        user: {
+            id: string;
+            name: string;
+            email: string;
+            phone: string | null;
+            googleId: string | null;
+            authProvider: import("../../../../prisma/generated/prisma/enums").AuthProvider;
+            emailVerified: boolean;
+            role: import("../../../../prisma/generated/prisma/enums").Role;
+            status: import("../../../../prisma/generated/prisma/enums").UserStatus;
+            needPasswordChange: boolean;
+            isDeleted: boolean;
+            deletedAt: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+    } & {
+        id: string;
+        licenseNumber: string;
+        licensePhoto: string | null;
+        yearsOfExperience: number;
+        verificationStatus: import("../../../../prisma/generated/prisma/enums").DriverVerificationStatus;
+        rejectionReason: string | null;
+        reviewedById: string | null;
+        reviewedAt: Date | null;
+        availability: import("../../../../prisma/generated/prisma/enums").DriverAvailability;
+        currentLat: number | null;
+        currentLng: number | null;
+        locationUpdatedAt: Date | null;
+        isDeleted: boolean;
+        deletedAt: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
+        userId: string;
+    }) | null;
+    homeHospital: {
+        id: string;
+        name: string;
+        address: string;
+        lat: number;
+        lng: number;
+        contactNumber: string;
+        hasEmergencyUnit: boolean;
+        bedCapacity: number;
+        isActive: boolean;
+        isDeleted: boolean;
+        deletedAt: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
+    } | null;
+} & {
+    id: string;
+    plateNumber: string;
+    type: import("../../../../prisma/generated/prisma/enums").AmbulanceType;
+    status: import("../../../../prisma/generated/prisma/enums").AmbulanceStatus;
+    currentLat: number | null;
+    currentLng: number | null;
+    locationUpdatedAt: Date | null;
+    isDeleted: boolean;
+    deletedAt: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
+    driverId: string | null;
+    homeHospitalId: string | null;
+}>;
+declare const softDeleteAmbulance: (id: string, adminId: string) => Promise<{
+    id: string;
+    plateNumber: string;
+    type: import("../../../../prisma/generated/prisma/enums").AmbulanceType;
+    status: import("../../../../prisma/generated/prisma/enums").AmbulanceStatus;
+    currentLat: number | null;
+    currentLng: number | null;
+    locationUpdatedAt: Date | null;
+    isDeleted: boolean;
+    deletedAt: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
+    driverId: string | null;
+    homeHospitalId: string | null;
+}>;
+export declare const AmbulanceService: {
+    createAmbulance: typeof createAmbulance;
+    getAllAmbulances: typeof getAllAmbulances;
+    getSingleAmbulance: typeof getSingleAmbulance;
+    updateAmbulance: typeof updateAmbulance;
+    softDeleteAmbulance: typeof softDeleteAmbulance;
+};
+export {};
+//# sourceMappingURL=ambulance.service.d.ts.map
