@@ -6,6 +6,7 @@ declare const updateMyProfile: (userId: string, payload: {
     name: string;
     email: string;
     phone: string | null;
+    profileImage: string | null;
     googleId: string | null;
     authProvider: import("../../../../prisma/generated/prisma/enums").AuthProvider;
     emailVerified: boolean;
@@ -42,6 +43,7 @@ declare const updateMyAvatar: (userId: string, file?: Express.Multer.File) => Pr
     name: string;
     email: string;
     phone: string | null;
+    profileImage: string | null;
     googleId: string | null;
     authProvider: import("../../../../prisma/generated/prisma/enums").AuthProvider;
     emailVerified: boolean;

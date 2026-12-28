@@ -45,9 +45,8 @@ const updateMyAvatar = async (userId, file) => {
         folder: "ambulance-dispatch/avatars",
         publicId: userId,
     });
-    const existingProfileImage = existingUser.profileImage;
-    if (existingProfileImage) {
-        const oldPublicId = (0, cloudinary_1.extractPublicIdFromUrl)(existingProfileImage);
+    if (existingUser.profileImage) {
+        const oldPublicId = (0, cloudinary_1.extractPublicIdFromUrl)(existingUser.profileImage);
         if (oldPublicId && oldPublicId !== uploadResult.public_id) {
             await (0, cloudinary_1.deleteFromCloudinary)(oldPublicId);
         }

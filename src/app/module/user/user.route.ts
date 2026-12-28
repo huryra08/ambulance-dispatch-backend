@@ -35,7 +35,7 @@ router.patch(
 	"/me/avatar",
 	auth(Role.USER, Role.DRIVER, Role.ADMIN),
 	upload.single("avatar"),
-	UserController.updateMyProfile,
+	UserController.updateMyAvatar,
 );
 
 export const UserRoutes = router;

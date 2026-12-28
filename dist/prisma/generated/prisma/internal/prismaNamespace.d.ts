@@ -899,6 +899,7 @@ export declare const UserScalarFieldEnum: {
     readonly name: 'name';
     readonly email: 'email';
     readonly phone: 'phone';
+    readonly profileImage: 'profileImage';
     readonly password: 'password';
     readonly googleId: 'googleId';
     readonly authProvider: 'authProvider';

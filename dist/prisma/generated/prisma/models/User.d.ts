@@ -16,6 +16,7 @@ export type UserMinAggregateOutputType = {
     name: string | null;
     email: string | null;
     phone: string | null;
+    profileImage: string | null;
     password: string | null;
     googleId: string | null;
     authProvider: $Enums.AuthProvider | null;
@@ -33,6 +34,7 @@ export type UserMaxAggregateOutputType = {
     name: string | null;
     email: string | null;
     phone: string | null;
+    profileImage: string | null;
     password: string | null;
     googleId: string | null;
     authProvider: $Enums.AuthProvider | null;
@@ -50,6 +52,7 @@ export type UserCountAggregateOutputType = {
     name: number;
     email: number;
     phone: number;
+    profileImage: number;
     password: number;
     googleId: number;
     authProvider: number;
@@ -68,6 +71,7 @@ export type UserMinAggregateInputType = {
     name?: true;
     email?: true;
     phone?: true;
+    profileImage?: true;
     password?: true;
     googleId?: true;
     authProvider?: true;
@@ -85,6 +89,7 @@ export type UserMaxAggregateInputType = {
     name?: true;
     email?: true;
     phone?: true;
+    profileImage?: true;
     password?: true;
     googleId?: true;
     authProvider?: true;
@@ -102,6 +107,7 @@ export type UserCountAggregateInputType = {
     name?: true;
     email?: true;
     phone?: true;
+    profileImage?: true;
     password?: true;
     googleId?: true;
     authProvider?: true;
@@ -182,6 +188,7 @@ export type UserGroupByOutputType = {
     name: string;
     email: string;
     phone: string | null;
+    profileImage: string | null;
     password: string | null;
     googleId: string | null;
     authProvider: $Enums.AuthProvider;
@@ -208,6 +215,7 @@ export type UserWhereInput = {
     name?: Prisma.StringFilter<"User"> | string;
     email?: Prisma.StringFilter<"User"> | string;
     phone?: Prisma.StringNullableFilter<"User"> | string | null;
+    profileImage?: Prisma.StringNullableFilter<"User"> | string | null;
     password?: Prisma.StringNullableFilter<"User"> | string | null;
     googleId?: Prisma.StringNullableFilter<"User"> | string | null;
     authProvider?: Prisma.EnumAuthProviderFilter<"User"> | $Enums.AuthProvider;
@@ -231,6 +239,7 @@ export type UserOrderByWithRelationInput = {
     name?: Prisma.SortOrder;
     email?: Prisma.SortOrder;
     phone?: Prisma.SortOrderInput | Prisma.SortOrder;
+    profileImage?: Prisma.SortOrderInput | Prisma.SortOrder;
     password?: Prisma.SortOrderInput | Prisma.SortOrder;
     googleId?: Prisma.SortOrderInput | Prisma.SortOrder;
     authProvider?: Prisma.SortOrder;
@@ -258,6 +267,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
     NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[];
     name?: Prisma.StringFilter<"User"> | string;
     phone?: Prisma.StringNullableFilter<"User"> | string | null;
+    profileImage?: Prisma.StringNullableFilter<"User"> | string | null;
     password?: Prisma.StringNullableFilter<"User"> | string | null;
     authProvider?: Prisma.EnumAuthProviderFilter<"User"> | $Enums.AuthProvider;
     emailVerified?: Prisma.BoolFilter<"User"> | boolean;
@@ -280,6 +290,7 @@ export type UserOrderByWithAggregationInput = {
     name?: Prisma.SortOrder;
     email?: Prisma.SortOrder;
     phone?: Prisma.SortOrderInput | Prisma.SortOrder;
+    profileImage?: Prisma.SortOrderInput | Prisma.SortOrder;
     password?: Prisma.SortOrderInput | Prisma.SortOrder;
     googleId?: Prisma.SortOrderInput | Prisma.SortOrder;
     authProvider?: Prisma.SortOrder;
@@ -303,6 +314,7 @@ export type UserScalarWhereWithAggregatesInput = {
     name?: Prisma.StringWithAggregatesFilter<"User"> | string;
     email?: Prisma.StringWithAggregatesFilter<"User"> | string;
     phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null;
+    profileImage?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null;
     password?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null;
     googleId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null;
     authProvider?: Prisma.EnumAuthProviderWithAggregatesFilter<"User"> | $Enums.AuthProvider;
@@ -320,6 +332,7 @@ export type UserCreateInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -343,6 +356,7 @@ export type UserUncheckedCreateInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -366,6 +380,7 @@ export type UserUpdateInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -389,6 +404,7 @@ export type UserUncheckedUpdateInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -412,6 +428,7 @@ export type UserCreateManyInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -429,6 +446,7 @@ export type UserUpdateManyMutationInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -446,6 +464,7 @@ export type UserUncheckedUpdateManyInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -463,6 +482,7 @@ export type UserCountOrderByAggregateInput = {
     name?: Prisma.SortOrder;
     email?: Prisma.SortOrder;
     phone?: Prisma.SortOrder;
+    profileImage?: Prisma.SortOrder;
     password?: Prisma.SortOrder;
     googleId?: Prisma.SortOrder;
     authProvider?: Prisma.SortOrder;
@@ -480,6 +500,7 @@ export type UserMaxOrderByAggregateInput = {
     name?: Prisma.SortOrder;
     email?: Prisma.SortOrder;
     phone?: Prisma.SortOrder;
+    profileImage?: Prisma.SortOrder;
     password?: Prisma.SortOrder;
     googleId?: Prisma.SortOrder;
     authProvider?: Prisma.SortOrder;
@@ -497,6 +518,7 @@ export type UserMinOrderByAggregateInput = {
     name?: Prisma.SortOrder;
     email?: Prisma.SortOrder;
     phone?: Prisma.SortOrder;
+    profileImage?: Prisma.SortOrder;
     password?: Prisma.SortOrder;
     googleId?: Prisma.SortOrder;
     authProvider?: Prisma.SortOrder;
@@ -624,6 +646,7 @@ export type UserCreateWithoutNotificationsInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -646,6 +669,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -681,6 +705,7 @@ export type UserUpdateWithoutNotificationsInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -703,6 +728,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -725,6 +751,7 @@ export type UserCreateWithoutAuditLogsInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -747,6 +774,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -782,6 +810,7 @@ export type UserUpdateWithoutAuditLogsInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -804,6 +833,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -826,6 +856,7 @@ export type UserCreateWithoutDriverInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -848,6 +879,7 @@ export type UserUncheckedCreateWithoutDriverInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -883,6 +915,7 @@ export type UserUpdateWithoutDriverInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -905,6 +938,7 @@ export type UserUncheckedUpdateWithoutDriverInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -927,6 +961,7 @@ export type UserCreateWithoutEmergencyRequestsInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -949,6 +984,7 @@ export type UserUncheckedCreateWithoutEmergencyRequestsInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -975,6 +1011,7 @@ export type UserCreateWithoutAssignedByAdminInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -997,6 +1034,7 @@ export type UserUncheckedCreateWithoutAssignedByAdminInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -1023,6 +1061,7 @@ export type UserCreateWithoutCancelledRequestsInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -1045,6 +1084,7 @@ export type UserUncheckedCreateWithoutCancelledRequestsInput = {
     name: string;
     email: string;
     phone?: string | null;
+    profileImage?: string | null;
     password?: string | null;
     googleId?: string | null;
     authProvider?: $Enums.AuthProvider;
@@ -1080,6 +1120,7 @@ export type UserUpdateWithoutEmergencyRequestsInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -1102,6 +1143,7 @@ export type UserUncheckedUpdateWithoutEmergencyRequestsInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -1133,6 +1175,7 @@ export type UserUpdateWithoutAssignedByAdminInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -1155,6 +1198,7 @@ export type UserUncheckedUpdateWithoutAssignedByAdminInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -1186,6 +1230,7 @@ export type UserUpdateWithoutCancelledRequestsInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -1208,6 +1253,7 @@ export type UserUncheckedUpdateWithoutCancelledRequestsInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     email?: Prisma.StringFieldUpdateOperationsInput | string;
     phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     authProvider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider;
@@ -1286,6 +1332,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
     name?: boolean;
     email?: boolean;
     phone?: boolean;
+    profileImage?: boolean;
     password?: boolean;
     googleId?: boolean;
     authProvider?: boolean;
@@ -1310,6 +1357,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
     name?: boolean;
     email?: boolean;
     phone?: boolean;
+    profileImage?: boolean;
     password?: boolean;
     googleId?: boolean;
     authProvider?: boolean;
@@ -1327,6 +1375,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
     name?: boolean;
     email?: boolean;
     phone?: boolean;
+    profileImage?: boolean;
     password?: boolean;
     googleId?: boolean;
     authProvider?: boolean;
@@ -1344,6 +1393,7 @@ export type UserSelectScalar = {
     name?: boolean;
     email?: boolean;
     phone?: boolean;
+    profileImage?: boolean;
     password?: boolean;
     googleId?: boolean;
     authProvider?: boolean;
@@ -1356,7 +1406,7 @@ export type UserSelectScalar = {
     createdAt?: boolean;
     updatedAt?: boolean;
 };
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "password" | "googleId" | "authProvider" | "emailVerified" | "role" | "status" | "needPasswordChange" | "isDeleted" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>;
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "profileImage" | "password" | "googleId" | "authProvider" | "emailVerified" | "role" | "status" | "needPasswordChange" | "isDeleted" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>;
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     driver?: boolean | Prisma.User$driverArgs<ExtArgs>;
     emergencyRequests?: boolean | Prisma.User$emergencyRequestsArgs<ExtArgs>;
@@ -1383,6 +1433,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
         name: string;
         email: string;
         phone: string | null;
+        profileImage: string | null;
         password: string | null;
         googleId: string | null;
         authProvider: $Enums.AuthProvider;
@@ -1758,6 +1809,7 @@ export interface UserFieldRefs {
     readonly name: Prisma.FieldRef<"User", 'String'>;
     readonly email: Prisma.FieldRef<"User", 'String'>;
     readonly phone: Prisma.FieldRef<"User", 'String'>;
+    readonly profileImage: Prisma.FieldRef<"User", 'String'>;
     readonly password: Prisma.FieldRef<"User", 'String'>;
     readonly googleId: Prisma.FieldRef<"User", 'String'>;
     readonly authProvider: Prisma.FieldRef<"User", 'AuthProvider'>;

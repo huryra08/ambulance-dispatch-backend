@@ -11,6 +11,7 @@ declare const createDriver: (payload: ICreateDriverPayload) => Promise<{
         name: string;
         email: string;
         phone: string | null;
+        profileImage: string | null;
         googleId: string | null;
         authProvider: AuthProvider;
         emailVerified: boolean;
@@ -63,6 +64,7 @@ declare const getAllDrivers: (query: IQuery) => Promise<{
             name: string;
             email: string;
             phone: string | null;
+            profileImage: string | null;
             googleId: string | null;
             authProvider: AuthProvider;
             emailVerified: boolean;
@@ -121,6 +123,7 @@ declare const getSingleDriver: (driverId: string) => Promise<{
         name: string;
         email: string;
         phone: string | null;
+        profileImage: string | null;
         googleId: string | null;
         authProvider: AuthProvider;
         emailVerified: boolean;
@@ -172,6 +175,7 @@ declare const getMyDriverProfile: (userId: string) => Promise<{
         name: string;
         email: string;
         phone: string | null;
+        profileImage: string | null;
         googleId: string | null;
         authProvider: AuthProvider;
         emailVerified: boolean;
@@ -208,6 +212,7 @@ declare const updateDriver: (driverId: string, payload: IUpdateDriverPayload) =>
         name: string;
         email: string;
         phone: string | null;
+        profileImage: string | null;
         googleId: string | null;
         authProvider: AuthProvider;
         emailVerified: boolean;
@@ -305,6 +310,7 @@ declare const updateMyLicensePhoto: (userId: string, file?: Express.Multer.File)
         name: string;
         email: string;
         phone: string | null;
+        profileImage: string | null;
         googleId: string | null;
         authProvider: AuthProvider;
         emailVerified: boolean;

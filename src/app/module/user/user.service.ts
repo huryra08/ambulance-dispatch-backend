@@ -50,10 +50,8 @@ const updateMyAvatar = async (userId: string, file?: Express.Multer.File) => {
 		publicId: userId,
 	});
 
-	
-	const existingProfileImage = (existingUser as typeof existingUser & { profileImage?: string | null }).profileImage;
-	if (existingProfileImage) {
-		const oldPublicId = extractPublicIdFromUrl(existingProfileImage);
+	if (existingUser.profileImage) {
+		const oldPublicId = extractPublicIdFromUrl(existingUser.profileImage);
 		if (oldPublicId && oldPublicId !== uploadResult.public_id) {
 			await deleteFromCloudinary(oldPublicId);
 		}

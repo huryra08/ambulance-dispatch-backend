@@ -14,6 +14,6 @@ router.patch("/me", (0, checkAuth_1.auth)(enums_1.Role.USER, enums_1.Role.DRIVER
 router.get("/me/notifications", (0, checkAuth_1.auth)(enums_1.Role.USER, enums_1.Role.DRIVER, enums_1.Role.ADMIN), user_controller_1.UserController.getMyNotifications);
 router.patch("/me/notifications/:notificationId/read", (0, checkAuth_1.auth)(enums_1.Role.USER, enums_1.Role.DRIVER, enums_1.Role.ADMIN), user_controller_1.UserController.markNotificationRead);
 // ...
-router.patch("/me/avatar", (0, checkAuth_1.auth)(enums_1.Role.USER, enums_1.Role.DRIVER, enums_1.Role.ADMIN), upload_1.upload.single("avatar"), user_controller_1.UserController.updateMyProfile);
+router.patch("/me/avatar", (0, checkAuth_1.auth)(enums_1.Role.USER, enums_1.Role.DRIVER, enums_1.Role.ADMIN), upload_1.upload.single("avatar"), user_controller_1.UserController.updateMyAvatar);
 exports.UserRoutes = router;
 //# sourceMappingURL=user.route.js.map

@@ -7,6 +7,7 @@ declare const createAmbulance: (payload: ICreateAmbulancePayload, adminId: strin
             name: string;
             email: string;
             phone: string | null;
+            profileImage: string | null;
             googleId: string | null;
             authProvider: import("../../../../prisma/generated/prisma/enums").AuthProvider;
             emailVerified: boolean;
@@ -75,6 +76,7 @@ declare const getAllAmbulances: (query: IQuery) => Promise<{
                 name: string;
                 email: string;
                 phone: string | null;
+                profileImage: string | null;
                 googleId: string | null;
                 authProvider: import("../../../../prisma/generated/prisma/enums").AuthProvider;
                 emailVerified: boolean;
@@ -149,6 +151,7 @@ declare const getSingleAmbulance: (id: string) => Promise<{
             name: string;
             email: string;
             phone: string | null;
+            profileImage: string | null;
             googleId: string | null;
             authProvider: import("../../../../prisma/generated/prisma/enums").AuthProvider;
             emailVerified: boolean;
@@ -216,6 +219,7 @@ declare const updateAmbulance: (id: string, payload: IUpdateAmbulancePayload) =>
             name: string;
             email: string;
             phone: string | null;
+            profileImage: string | null;
             googleId: string | null;
             authProvider: import("../../../../prisma/generated/prisma/enums").AuthProvider;
             emailVerified: boolean;

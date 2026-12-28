@@ -9,6 +9,7 @@ declare const verifyEmail: (payload: IVerifyEmailPayload) => Promise<{
         name: string;
         email: string;
         phone: string | null;
+        profileImage: string | null;
         googleId: string | null;
         authProvider: AuthProvider;
         emailVerified: boolean;
@@ -66,6 +67,7 @@ declare const getMe: (requestUser: IRequestUser) => Promise<{
     name: string;
     email: string;
     phone: string | null;
+    profileImage: string | null;
     googleId: string | null;
     authProvider: AuthProvider;
     emailVerified: boolean;
