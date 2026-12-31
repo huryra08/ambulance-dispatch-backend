@@ -89,6 +89,7 @@ enum RequestStatus {
 enum PaymentGateway {
   BKASH
   SSLCOMMERZ
+  CASH
 }
 
 enum PaymentStatus {

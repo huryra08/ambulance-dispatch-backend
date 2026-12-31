@@ -115,6 +115,28 @@ const updateStatus = catchAsync(async (req: Request, res: Response) => {
 	});
 });
 
+const updateDestination = catchAsync(async (req: Request, res: Response) => {
+	const user = req.user as RequestUser;
+	const requestId = Array.isArray(req.params.requestId) ? req.params.requestId[0] : req.params.requestId;
+
+	if (!requestId) {
+		return sendResponse(res, {
+			statusCode: httpStatus.BAD_REQUEST,
+			success: false,
+			message: "Invalid request ID",
+			data: null,
+		});
+	}
+
+	const result = await EmergencyRequestService.updateDestination(requestId, user.userId, req.body);
+	sendResponse(res, {
+		statusCode: httpStatus.OK,
+		success: true,
+		message: "Hospital destination updated successfully",
+		data: result,
+	});
+});
+
 const cancelRequest = catchAsync(async (req: Request, res: Response) => {
 	const user = req.user as RequestUser;
 	const requestId = Array.isArray(req.params.requestId) ? req.params.requestId[0] : req.params.requestId;
@@ -145,5 +167,6 @@ export const EmergencyRequestController = {
 	getSingleRequest,
 	assignAmbulance,
 	updateStatus,
+	updateDestination,
 	cancelRequest,
 };

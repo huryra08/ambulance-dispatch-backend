@@ -109,7 +109,8 @@ export type RequestStatus = (typeof RequestStatus)[keyof typeof RequestStatus]
 
 export const PaymentGateway = {
   BKASH: 'BKASH',
-  SSLCOMMERZ: 'SSLCOMMERZ'
+  SSLCOMMERZ: 'SSLCOMMERZ',
+  CASH: 'CASH'
 } as const
 
 export type PaymentGateway = (typeof PaymentGateway)[keyof typeof PaymentGateway]

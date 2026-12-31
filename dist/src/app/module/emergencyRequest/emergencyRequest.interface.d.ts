@@ -22,4 +22,20 @@ export interface IUpdateStatusPayload {
 export interface ICancelRequestPayload {
     cancelReason: string;
 }
+export interface INewHospitalPayload {
+    name: string;
+    address: string;
+    lat: number;
+    lng: number;
+    contactNumber: string;
+    hasEmergencyUnit?: boolean;
+    bedCapacity?: number;
+}
+export type IUpdateDestinationPayload = {
+    hospitalId: string;
+    newHospital?: never;
+} | {
+    hospitalId?: never;
+    newHospital: INewHospitalPayload;
+};
 //# sourceMappingURL=emergencyRequest.interface.d.ts.map

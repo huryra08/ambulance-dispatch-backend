@@ -17,6 +17,17 @@ const initiatePayment = catchAsync(async (req: Request, res: Response) => {
 	});
 });
 
+const confirmCashPayment = catchAsync(async (req: Request, res: Response) => {
+	const result = await PaymentService.confirmCashPayment(req.user as RequestUser, req.body);
+
+	sendResponse(res, {
+		statusCode: httpStatus.OK,
+		success: true,
+		message: "Cash payment confirmed successfully",
+		data: result,
+	});
+});
+
 const bkashExecute = catchAsync(async (req: Request, res: Response) => {
 	const result = await PaymentService.executeBkashPaymentFlow(req.body);
 
@@ -137,6 +148,7 @@ const getSinglePayment = catchAsync(async (req: Request, res: Response) => {
 
 export const PaymentController = {
 	initiatePayment,
+	confirmCashPayment,
 	bkashExecute,
 	bkashCallback,
 	sslCommerzSuccess,

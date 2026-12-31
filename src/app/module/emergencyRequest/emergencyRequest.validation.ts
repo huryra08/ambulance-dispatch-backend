@@ -36,9 +36,30 @@ const CancelRequestZodSchema = z.object({
 	cancelReason: z.string().min(3, "Please provide a cancellation reason"),
 });
 
+const NewHospitalZodSchema = z.object({
+	name: z.string().min(2),
+	address: z.string().min(3),
+	lat: z.number().min(-90).max(90),
+	lng: z.number().min(-180).max(180),
+	contactNumber: z.string().min(5),
+	hasEmergencyUnit: z.boolean().optional(),
+	bedCapacity: z.number().int().min(0).optional(),
+}).strict();
+
+const UpdateDestinationZodSchema = z
+	.object({
+		hospitalId: z.string().uuid().optional(),
+		newHospital: NewHospitalZodSchema.optional(),
+	})
+	.strict()
+	.refine((destination) => Boolean(destination.hospitalId) !== Boolean(destination.newHospital), {
+		message: "Provide either hospitalId or newHospital details",
+	});
+
 export const EmergencyRequestValidation = {
 	CreateEmergencyRequestZodSchema,
 	AssignAmbulanceZodSchema,
 	UpdateStatusZodSchema,
 	CancelRequestZodSchema,
+	UpdateDestinationZodSchema,
 };

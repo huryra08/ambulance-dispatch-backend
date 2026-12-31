@@ -39,5 +39,17 @@ export declare const EmergencyRequestValidation: {
     CancelRequestZodSchema: z.ZodObject<{
         cancelReason: z.ZodString;
     }, z.core.$strip>;
+    UpdateDestinationZodSchema: z.ZodObject<{
+        hospitalId: z.ZodOptional<z.ZodString>;
+        newHospital: z.ZodOptional<z.ZodObject<{
+            name: z.ZodString;
+            address: z.ZodString;
+            lat: z.ZodNumber;
+            lng: z.ZodNumber;
+            contactNumber: z.ZodString;
+            hasEmergencyUnit: z.ZodOptional<z.ZodBoolean>;
+            bedCapacity: z.ZodOptional<z.ZodNumber>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>;
 };
 //# sourceMappingURL=emergencyRequest.validation.d.ts.map

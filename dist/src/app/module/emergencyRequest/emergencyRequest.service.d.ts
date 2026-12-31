@@ -1,5 +1,5 @@
 import type { IQuery } from "../../interfaces";
-import type { IAssignAmbulancePayload, ICancelRequestPayload, ICreateEmergencyRequestPayload, IUpdateStatusPayload } from "./emergencyRequest.interface";
+import type { IAssignAmbulancePayload, ICancelRequestPayload, ICreateEmergencyRequestPayload, IUpdateDestinationPayload, IUpdateStatusPayload } from "./emergencyRequest.interface";
 import { RequestStatus } from "../../../../prisma/generated/prisma/client";
 declare const createRequest: (callerId: string, payload: ICreateEmergencyRequestPayload) => Promise<{
     ambulance: {
@@ -881,6 +881,129 @@ declare const updateStatus: (requestId: string, actor: {
     createdAt: Date;
     updatedAt: Date;
 }>;
+declare const updateDestination: (requestId: string, driverUserId: string, payload: IUpdateDestinationPayload) => Promise<{
+    ambulance: {
+        id: string;
+        plateNumber: string;
+        type: import("../../../../prisma/generated/prisma/enums").AmbulanceType;
+        status: import("../../../../prisma/generated/prisma/enums").AmbulanceStatus;
+        currentLat: number | null;
+        currentLng: number | null;
+        locationUpdatedAt: Date | null;
+        isDeleted: boolean;
+        deletedAt: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
+        driverId: string | null;
+        homeHospitalId: string | null;
+    } | null;
+    caller: {
+        email: string;
+        id: string;
+        name: string;
+        phone: string | null;
+    };
+    driver: ({
+        user: {
+            id: string;
+            name: string;
+            phone: string | null;
+        };
+    } & {
+        id: string;
+        licenseNumber: string;
+        licensePhoto: string | null;
+        yearsOfExperience: number;
+        verificationStatus: import("../../../../prisma/generated/prisma/enums").DriverVerificationStatus;
+        rejectionReason: string | null;
+        reviewedById: string | null;
+        reviewedAt: Date | null;
+        availability: import("../../../../prisma/generated/prisma/enums").DriverAvailability;
+        currentLat: number | null;
+        currentLng: number | null;
+        locationUpdatedAt: Date | null;
+        isDeleted: boolean;
+        deletedAt: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
+        userId: string;
+    }) | null;
+    hospital: {
+        id: string;
+        name: string;
+        address: string;
+        lat: number;
+        lng: number;
+        contactNumber: string;
+        hasEmergencyUnit: boolean;
+        bedCapacity: number;
+        isActive: boolean;
+        isDeleted: boolean;
+        deletedAt: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
+    } | null;
+    payment: {
+        id: string;
+        gateway: import("../../../../prisma/generated/prisma/enums").PaymentGateway;
+        status: import("../../../../prisma/generated/prisma/enums").PaymentStatus;
+        amount: import("@prisma/client-runtime-utils").Decimal;
+        currency: string;
+        merchantInvoiceNumber: string;
+        bkashPaymentId: string | null;
+        bkashTrxId: string | null;
+        sslTranId: string | null;
+        sslValId: string | null;
+        sslCardType: string | null;
+        sslBankTranId: string | null;
+        payerName: string | null;
+        payerEmail: string | null;
+        payerPhone: string | null;
+        paidAt: Date | null;
+        gatewayInitResponse: import("@prisma/client/runtime/client").JsonValue | null;
+        gatewayVerifyResponse: import("@prisma/client/runtime/client").JsonValue | null;
+        failureReason: string | null;
+        refundAmount: import("@prisma/client-runtime-utils").Decimal | null;
+        refundReason: string | null;
+        refundedAt: Date | null;
+        emergencyRequestId: string;
+        createdAt: Date;
+        updatedAt: Date;
+    } | null;
+} & {
+    id: string;
+    callerId: string;
+    patientName: string;
+    patientPhone: string;
+    patientAge: number | null;
+    patientGender: import("../../../../prisma/generated/prisma/enums").Gender | null;
+    notes: string | null;
+    pickupAddress: string;
+    pickupLat: number;
+    pickupLng: number;
+    priority: import("../../../../prisma/generated/prisma/enums").RequestPriority;
+    status: RequestStatus;
+    ambulanceId: string | null;
+    driverId: string | null;
+    assignedById: string | null;
+    assignedAt: Date | null;
+    hospitalId: string | null;
+    driverEnRouteAt: Date | null;
+    arrivedAtPickupAt: Date | null;
+    patientOnboardAt: Date | null;
+    enRouteToHospitalAt: Date | null;
+    arrivedAtHospitalAt: Date | null;
+    completedAt: Date | null;
+    cancelledById: string | null;
+    cancelReason: string | null;
+    cancelledAt: Date | null;
+    distanceKm: import("@prisma/client-runtime-utils").Decimal | null;
+    fareAmount: import("@prisma/client-runtime-utils").Decimal | null;
+    isDeleted: boolean;
+    deletedAt: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
+}>;
 declare const cancelRequest: (requestId: string, actor: {
     userId: string;
     role: string;
@@ -1015,6 +1138,7 @@ export declare const EmergencyRequestService: {
     getSingleRequest: typeof getSingleRequest;
     assignAmbulance: typeof assignAmbulance;
     updateStatus: typeof updateStatus;
+    updateDestination: typeof updateDestination;
     cancelRequest: typeof cancelRequest;
 };
 export {};

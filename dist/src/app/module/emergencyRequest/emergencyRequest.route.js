@@ -16,6 +16,7 @@ router.get("/driver/assigned", (0, checkAuth_1.auth)(enums_1.Role.DRIVER), emerg
 router.get("/:requestId", (0, checkAuth_1.auth)(enums_1.Role.ADMIN, enums_1.Role.DRIVER, enums_1.Role.USER), emergencyRequest_controller_1.EmergencyRequestController.getSingleRequest);
 router.post("/:requestId/assign", (0, checkAuth_1.auth)(enums_1.Role.ADMIN), (0, validateRequest_1.validateRequest)(emergencyRequest_validation_1.EmergencyRequestValidation.AssignAmbulanceZodSchema), emergencyRequest_controller_1.EmergencyRequestController.assignAmbulance);
 router.patch("/:requestId/status", (0, checkAuth_1.auth)(enums_1.Role.DRIVER, enums_1.Role.ADMIN), (0, validateRequest_1.validateRequest)(emergencyRequest_validation_1.EmergencyRequestValidation.UpdateStatusZodSchema), emergencyRequest_controller_1.EmergencyRequestController.updateStatus);
+router.patch("/:requestId/destination", (0, checkAuth_1.auth)(enums_1.Role.DRIVER), (0, validateRequest_1.validateRequest)(emergencyRequest_validation_1.EmergencyRequestValidation.UpdateDestinationZodSchema), emergencyRequest_controller_1.EmergencyRequestController.updateDestination);
 router.patch("/:requestId/cancel", (0, checkAuth_1.auth)(enums_1.Role.USER, enums_1.Role.ADMIN), (0, validateRequest_1.validateRequest)(emergencyRequest_validation_1.EmergencyRequestValidation.CancelRequestZodSchema), emergencyRequest_controller_1.EmergencyRequestController.cancelRequest);
 exports.EmergencyRequestRoutes = router;
 //# sourceMappingURL=emergencyRequest.route.js.map

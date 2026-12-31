@@ -15,6 +15,12 @@ router.post(
 	PaymentController.initiatePayment,
 );
 
+router.post(
+	"/cash/confirm",
+	auth(Role.DRIVER),
+	validateRequest(PaymentValidation.ConfirmCashPaymentZodSchema),
+	PaymentController.confirmCashPayment,
+);
 
 router.post(
 	"/bkash/execute",

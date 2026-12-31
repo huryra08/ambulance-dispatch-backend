@@ -20,12 +20,16 @@ const createHospital = async (payload: Prisma.HospitalCreateInput, adminId: stri
 	return hospital;
 };
 
-const getAllHospitals = async (query: IQuery) => {
+const getAllHospitals = async (query: IQuery, activeOnly = false) => {
 	const { page, limit, skip, sortBy, sortOrder } = buildPagination(query);
 
 	const where: Prisma.HospitalWhereInput = { isDeleted: false };
 
-	if (query.isActive !== undefined) where.isActive = query.isActive === "true";
+	if (activeOnly) {
+		where.isActive = true;
+	} else if (query.isActive !== undefined) {
+		where.isActive = query.isActive === "true";
+	}
 	if (query.searchTerm) {
 		where.OR = [
 			{ name: { contains: query.searchTerm as string, mode: "insensitive" } },

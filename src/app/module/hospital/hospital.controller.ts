@@ -17,7 +17,7 @@ const createHospital = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllHospitals = catchAsync(async (req: Request, res: Response) => {
-	const result = await HospitalService.getAllHospitals(req.query);
+	const result = await HospitalService.getAllHospitals(req.query, req.user?.role === "DRIVER");
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
 		success: true,

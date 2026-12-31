@@ -16,8 +16,13 @@ import type { IQuery } from "../../interfaces";
 import { AppError } from "../../utils/AppError";
 import { buildMeta, buildPagination } from "../../utils/pagination";
 import type { RequestUser } from "../../middleware/checkAuth";
-import type { IBkashExecutePayload, IInitiatePaymentPayload } from "./payment.interface";
+import type {
+	IBkashExecutePayload,
+	IConfirmCashPaymentPayload,
+	IInitiatePaymentPayload,
+} from "./payment.interface";
 import { Prisma } from "../../../../prisma/generated/prisma/client";
+import { randomUUID } from "node:crypto";
 
 const getFullTrip = async (emergencyRequestId: string) => {
 	const trip = await prisma.emergencyRequest.findUnique({
@@ -62,6 +67,10 @@ const initiatePayment = async (user: RequestUser, payload: IInitiatePaymentPaylo
 		throw new AppError(httpStatus.FORBIDDEN, "You can only pay for your own trips");
 	}
 
+	if (trip.payment?.status === "PAID") {
+		throw new AppError(httpStatus.BAD_REQUEST, "This trip has already been paid for");
+	}
+
 	if (trip.status !== "COMPLETED") {
 		throw new AppError(
 			httpStatus.BAD_REQUEST,
@@ -81,11 +90,6 @@ const initiatePayment = async (user: RequestUser, payload: IInitiatePaymentPaylo
 			},
 		}));
 
-	if (payment.status === "PAID") {
-		throw new AppError(httpStatus.BAD_REQUEST, "This trip has already been paid for");
-	}
-
-	
 	await prisma.payment.update({
 		where: { id: payment.id },
 		data: { gateway: payload.gateway, status: "PENDING", failureReason: null },
@@ -132,6 +136,121 @@ const initiatePayment = async (user: RequestUser, payload: IInitiatePaymentPaylo
 	return { gateway: "SSLCOMMERZ" as const, GatewayPageURL: result.GatewayPageURL };
 };
 
+const confirmCashPayment = async (
+	driverUser: RequestUser,
+	payload: IConfirmCashPaymentPayload,
+) => {
+	const driver = await prisma.driverProfile.findUnique({
+		where: { userId: driverUser.userId },
+		select: { id: true, isDeleted: true },
+	});
+	if (!driver || driver.isDeleted) {
+		throw new AppError(httpStatus.NOT_FOUND, "Driver profile not found");
+	}
+
+	const merchantInvoiceNumber = `CASH-${randomUUID()}`;
+	const { payment, callerId } = await prisma.$transaction(async (tx) => {
+		const request = await tx.emergencyRequest.findUnique({
+			where: { id: payload.emergencyRequestId },
+			select: {
+				id: true,
+				callerId: true,
+				driverId: true,
+				status: true,
+				fareAmount: true,
+				isDeleted: true,
+			},
+		});
+
+		if (!request || request.isDeleted) {
+			throw new AppError(httpStatus.NOT_FOUND, "Emergency request not found");
+		}
+		if (request.driverId !== driver.id) {
+			throw new AppError(httpStatus.FORBIDDEN, "You are not assigned to this request");
+		}
+		if (request.status !== "ARRIVED_AT_HOSPITAL" && request.status !== "COMPLETED") {
+			throw new AppError(
+				httpStatus.BAD_REQUEST,
+				`Cash payment can only be confirmed when request status is ARRIVED_AT_HOSPITAL or COMPLETED. Current status: ${request.status}`,
+			);
+		}
+		if (request.fareAmount === null) {
+			throw new AppError(httpStatus.BAD_REQUEST, "Request fare amount is not set");
+		}
+
+		const existingPayment = await tx.payment.findUnique({
+			where: { emergencyRequestId: request.id },
+			select: { id: true, status: true },
+		});
+		if (existingPayment?.status === "PAID") {
+			throw new AppError(httpStatus.BAD_REQUEST, "This trip has already been paid for");
+		}
+
+		const paymentData = {
+			gateway: "CASH" as const,
+			status: "PAID" as const,
+			amount: request.fareAmount,
+			merchantInvoiceNumber,
+			paidAt: new Date(),
+			bkashPaymentId: null,
+			bkashTrxId: null,
+			sslTranId: null,
+			sslValId: null,
+			sslCardType: null,
+			sslBankTranId: null,
+			gatewayInitResponse: Prisma.DbNull,
+			gatewayVerifyResponse: Prisma.DbNull,
+			failureReason: null,
+		};
+
+		if (existingPayment) {
+			const update = await tx.payment.updateMany({
+				where: { id: existingPayment.id, status: { not: "PAID" } },
+				data: paymentData,
+			});
+			if (update.count === 0) {
+				throw new AppError(httpStatus.BAD_REQUEST, "This trip has already been paid for");
+			}
+
+			return {
+				payment: await tx.payment.findUniqueOrThrow({
+					where: { id: existingPayment.id },
+				}),
+				callerId: request.callerId,
+			};
+		}
+
+		return {
+			payment: await tx.payment.create({
+				data: {
+					...paymentData,
+					emergencyRequestId: request.id,
+				},
+			}),
+			callerId: request.callerId,
+		};
+	});
+
+	await Promise.allSettled([
+		createNotification({
+			userId: callerId,
+			type: "PAYMENT_RECEIVED",
+			title: "Cash payment received",
+			message: `Cash payment of ${payment.amount} BDT for your emergency request was confirmed.`,
+			meta: { emergencyRequestId: payload.emergencyRequestId, paymentId: payment.id },
+		}),
+		writeAuditLog({
+			actorId: driverUser.userId,
+			action: "PAYMENT",
+			entityType: "Payment",
+			entityId: payment.id,
+			message: `Cash payment confirmed for emergency request ${payload.emergencyRequestId}`,
+			meta: { emergencyRequestId: payload.emergencyRequestId, amount: String(payment.amount) },
+		}),
+	]);
+
+	return payment;
+};
 
 const executeBkashPaymentFlow = async (payload: IBkashExecutePayload) => {
 	const payment = await prisma.payment.findUnique({
@@ -361,6 +480,7 @@ const getSinglePayment = async (paymentId: string, user: RequestUser) => {
 
 export const PaymentService = {
 	initiatePayment,
+	confirmCashPayment,
 	executeBkashPaymentFlow,
 	handleBkashFailOrCancel,
 	handleSslCommerzIpn,

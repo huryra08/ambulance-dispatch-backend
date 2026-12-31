@@ -33,10 +33,29 @@ const UpdateStatusZodSchema = zod_1.z.object({
 const CancelRequestZodSchema = zod_1.z.object({
     cancelReason: zod_1.z.string().min(3, "Please provide a cancellation reason"),
 });
+const NewHospitalZodSchema = zod_1.z.object({
+    name: zod_1.z.string().min(2),
+    address: zod_1.z.string().min(3),
+    lat: zod_1.z.number().min(-90).max(90),
+    lng: zod_1.z.number().min(-180).max(180),
+    contactNumber: zod_1.z.string().min(5),
+    hasEmergencyUnit: zod_1.z.boolean().optional(),
+    bedCapacity: zod_1.z.number().int().min(0).optional(),
+}).strict();
+const UpdateDestinationZodSchema = zod_1.z
+    .object({
+    hospitalId: zod_1.z.string().uuid().optional(),
+    newHospital: NewHospitalZodSchema.optional(),
+})
+    .strict()
+    .refine((destination) => Boolean(destination.hospitalId) !== Boolean(destination.newHospital), {
+    message: "Provide either hospitalId or newHospital details",
+});
 exports.EmergencyRequestValidation = {
     CreateEmergencyRequestZodSchema,
     AssignAmbulanceZodSchema,
     UpdateStatusZodSchema,
     CancelRequestZodSchema,
+    UpdateDestinationZodSchema,
 };
 //# sourceMappingURL=emergencyRequest.validation.js.map

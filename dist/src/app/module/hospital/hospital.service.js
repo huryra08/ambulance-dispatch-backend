@@ -20,11 +20,15 @@ const createHospital = async (payload, adminId) => {
     });
     return hospital;
 };
-const getAllHospitals = async (query) => {
+const getAllHospitals = async (query, activeOnly = false) => {
     const { page, limit, skip, sortBy, sortOrder } = (0, pagination_1.buildPagination)(query);
     const where = { isDeleted: false };
-    if (query.isActive !== undefined)
+    if (activeOnly) {
+        where.isActive = true;
+    }
+    else if (query.isActive !== undefined) {
         where.isActive = query.isActive === "true";
+    }
     if (query.searchTerm) {
         where.OR = [
             { name: { contains: query.searchTerm, mode: "insensitive" } },

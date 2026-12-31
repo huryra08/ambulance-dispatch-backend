@@ -10,6 +10,7 @@ import type {
 	IAssignAmbulancePayload,
 	ICancelRequestPayload,
 	ICreateEmergencyRequestPayload,
+	IUpdateDestinationPayload,
 	IUpdateStatusPayload,
 } from "./emergencyRequest.interface";
 import { Prisma, RequestStatus } from "../../../../prisma/generated/prisma/client";
@@ -297,46 +298,150 @@ const updateStatus = async (
 	const updated = await prisma.$transaction(async (tx) => {
 		const result = await tx.emergencyRequest.update({ where: { id: requestId }, data, include: INCLUDE });
 
-		
 		if (payload.status === "COMPLETED") {
-			if (result.ambulanceId) {
-				await tx.ambulance.update({ where: { id: result.ambulanceId }, data: { status: "AVAILABLE" } });
-			}
-			if (result.driverId) {
-				await tx.driverProfile.update({ where: { id: result.driverId }, data: { availability: "AVAILABLE" } });
-			}
-
 			const fare = payload.fareAmount ?? result.fareAmount ?? 500;
 
-			await tx.payment.upsert({
-				where: { emergencyRequestId: result.id },
-				update: {},
-				create: {
-					emergencyRequestId: result.id,
-					merchantInvoiceNumber: result.id,
-					amount: fare,
-					gateway: "BKASH",
-					status: "PENDING",
-				},
-			});
+			await Promise.all([
+				result.ambulanceId
+					? tx.ambulance.update({
+							where: { id: result.ambulanceId },
+							data: { status: "AVAILABLE" },
+						})
+					: Promise.resolve(),
+				result.driverId
+					? tx.driverProfile.update({
+							where: { id: result.driverId },
+							data: { availability: "AVAILABLE" },
+						})
+					: Promise.resolve(),
+				tx.payment.upsert({
+					where: { emergencyRequestId: result.id },
+					update: {},
+					create: {
+						emergencyRequestId: result.id,
+						merchantInvoiceNumber: result.id,
+						amount: fare,
+						gateway: "BKASH",
+						status: "PENDING",
+					},
+				}),
+			]);
 		}
 
 		return result;
+	}, { maxWait: 10_000, timeout: 20_000 });
+
+	await Promise.allSettled([
+		createNotification({
+			userId: updated.callerId,
+			type: "REQUEST_STATUS_UPDATED",
+			title: "Trip update",
+			message: `Your emergency request status is now: ${updated.status.replaceAll("_", " ")}`,
+		}),
+		writeAuditLog({
+			actorId: actor.userId,
+			action: "STATUS_CHANGE",
+			entityType: "EmergencyRequest",
+			entityId: requestId,
+			message: `Status changed from ${request.status} to ${payload.status}`,
+		}),
+	]);
+
+	return updated;
+};
+
+const updateDestination = async (
+	requestId: string,
+	driverUserId: string,
+	payload: IUpdateDestinationPayload,
+) => {
+	const updated = await prisma.$transaction(async (tx) => {
+		const driver = await tx.driverProfile.findUnique({ where: { userId: driverUserId } });
+		if (!driver || driver.isDeleted) {
+			throw new AppError(httpStatus.NOT_FOUND, "Driver profile not found");
+		}
+
+		const request = await tx.emergencyRequest.findUnique({ where: { id: requestId } });
+		if (!request || request.isDeleted) {
+			throw new AppError(httpStatus.NOT_FOUND, "Emergency request not found");
+		}
+		if (request.driverId !== driver.id) {
+			throw new AppError(httpStatus.FORBIDDEN, "You are not assigned to this request");
+		}
+
+		const destinationStatuses: RequestStatus[] = [
+			"PATIENT_ONBOARD",
+			"EN_ROUTE_TO_HOSPITAL",
+			"ARRIVED_AT_HOSPITAL",
+		];
+		if (!destinationStatuses.includes(request.status)) {
+			throw new AppError(
+				httpStatus.BAD_REQUEST,
+				`Cannot change the hospital destination when request status is ${request.status}`,
+			);
+		}
+
+		let hospitalId: string;
+		if ("newHospital" in payload && payload.newHospital) {
+			const hospital = await tx.hospital.create({
+				data: {
+					...payload.newHospital,
+					isActive: false,
+				},
+			});
+			hospitalId = hospital.id;
+		} else if ("hospitalId" in payload && payload.hospitalId) {
+			const hospital = await tx.hospital.findUnique({ where: { id: payload.hospitalId } });
+			if (!hospital || hospital.isDeleted || !hospital.isActive) {
+				throw new AppError(httpStatus.NOT_FOUND, "Active hospital not found");
+			}
+			hospitalId = hospital.id;
+		} else {
+			throw new AppError(httpStatus.BAD_REQUEST, "Provide hospitalId or newHospital details");
+		}
+
+		const requestUpdate = await tx.emergencyRequest.updateMany({
+			where: {
+				id: requestId,
+				driverId: driver.id,
+				status: request.status,
+				isDeleted: false,
+			},
+			data: { hospitalId },
+		});
+		if (requestUpdate.count === 0) {
+			throw new AppError(httpStatus.CONFLICT, "Request changed while updating destination; please retry");
+		}
+
+		return tx.emergencyRequest.findUniqueOrThrow({ where: { id: requestId }, include: INCLUDE });
 	});
+
+	await writeAuditLog({
+		actorId: driverUserId,
+		action: "UPDATE",
+		entityType: "EmergencyRequest",
+		entityId: requestId,
+		message: `Hospital destination changed to "${updated.hospital?.name}"`,
+		meta: { hospitalId: updated.hospitalId },
+	});
+
+	if ("newHospital" in payload && payload.newHospital && updated.hospital) {
+		await writeAuditLog({
+			actorId: driverUserId,
+			action: "CREATE",
+			entityType: "Hospital",
+			entityId: updated.hospital.id,
+			message: `Hospital "${updated.hospital.name}" submitted for admin approval`,
+			meta: { emergencyRequestId: requestId, isActive: false },
+		});
+	}
 
 	await createNotification({
 		userId: updated.callerId,
 		type: "REQUEST_STATUS_UPDATED",
-		title: "Trip update",
-		message: `Your emergency request status is now: ${updated.status.replaceAll("_", " ")}`,
-	});
-
-	await writeAuditLog({
-		actorId: actor.userId,
-		action: "STATUS_CHANGE",
-		entityType: "EmergencyRequest",
-		entityId: requestId,
-		message: `Status changed from ${request.status} to ${payload.status}`,
+		title: "Hospital destination updated",
+		message: `The destination for your emergency request is now ${updated.hospital?.name}.`,
+		meta: { emergencyRequestId: requestId, hospitalId: updated.hospitalId },
 	});
 
 	return updated;
@@ -409,5 +514,6 @@ export const EmergencyRequestService = {
 	getSingleRequest,
 	assignAmbulance,
 	updateStatus,
+	updateDestination,
 	cancelRequest,
 };

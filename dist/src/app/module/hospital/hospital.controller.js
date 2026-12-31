@@ -19,7 +19,7 @@ const createHospital = (0, catchAsync_1.catchAsync)(async (req, res) => {
     });
 });
 const getAllHospitals = (0, catchAsync_1.catchAsync)(async (req, res) => {
-    const result = await hospital_service_1.HospitalService.getAllHospitals(req.query);
+    const result = await hospital_service_1.HospitalService.getAllHospitals(req.query, req.user?.role === "DRIVER");
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,

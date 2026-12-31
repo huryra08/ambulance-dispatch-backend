@@ -6,3 +6,7 @@ export interface IInitiatePaymentPayload {
 export interface IBkashExecutePayload {
 	paymentID: string;
 }
+
+export interface IConfirmCashPaymentPayload {
+	emergencyRequestId: string;
+}

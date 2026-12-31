@@ -47,6 +47,13 @@ router.patch(
 );
 
 router.patch(
+	"/:requestId/destination",
+	auth(Role.DRIVER),
+	validateRequest(EmergencyRequestValidation.UpdateDestinationZodSchema),
+	EmergencyRequestController.updateDestination,
+);
+
+router.patch(
 	"/:requestId/cancel",
 	auth(Role.USER, Role.ADMIN),
 	validateRequest(EmergencyRequestValidation.CancelRequestZodSchema),
