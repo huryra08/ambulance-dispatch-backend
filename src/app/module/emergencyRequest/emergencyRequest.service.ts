@@ -14,10 +14,11 @@ import type {
 	IUpdateStatusPayload,
 } from "./emergencyRequest.interface";
 import { Prisma, RequestStatus } from "../../../../prisma/generated/prisma/client";
+import { demoEmailFilter } from "../../middleware/demoAccountPolicy";
 
 const INCLUDE = {
 	caller: { select: { id: true, name: true, email: true, phone: true } },
-	driver: { include: { user: { select: { id: true, name: true, phone: true } } } },
+	driver: { include: { user: { select: { id: true, name: true, email: true, phone: true } } } },
 	ambulance: true,
 	hospital: true,
 	payment: true,
@@ -66,10 +67,11 @@ const createRequest = async (callerId: string, payload: ICreateEmergencyRequestP
 	return request;
 };
 
-const getAllRequests = async (query: IQuery) => {
+const getAllRequests = async (query: IQuery, isDemo = false) => {
 	const { page, limit, skip, sortBy, sortOrder } = buildPagination(query);
 
 	const where: Prisma.EmergencyRequestWhereInput = { isDeleted: false };
+	if (isDemo) where.caller = { email: demoEmailFilter };
 
 	if (query.status) where.status = query.status as any;
 	if (query.priority) where.priority = query.priority as any;
@@ -130,8 +132,11 @@ const getDriverAssignedRequests = async (userId: string) => {
 	});
 };
 
-const getSingleRequest = async (id: string) => {
-	const request = await prisma.emergencyRequest.findUnique({ where: { id }, include: INCLUDE });
+const getSingleRequest = async (id: string, isDemo = false) => {
+	const request = await prisma.emergencyRequest.findFirst({
+		where: { id, ...(isDemo ? { caller: { email: demoEmailFilter } } : {}) },
+		include: INCLUDE,
+	});
 	if (!request || request.isDeleted) {
 		throw new AppError(httpStatus.NOT_FOUND, "Emergency request not found");
 	}

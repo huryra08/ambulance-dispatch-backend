@@ -6,6 +6,7 @@ import { AppError } from "../../utils/AppError";
 import { buildMeta, buildPagination } from "../../utils/pagination";
 import type { ICreateAmbulancePayload, IUpdateAmbulancePayload } from "./ambulance.interface";
 import { Prisma } from "../../../../prisma/generated/prisma/client";
+import { demoEmailFilter } from "../../middleware/demoAccountPolicy";
 
 const createAmbulance = async (payload: ICreateAmbulancePayload, adminId: string) => {
 	const existing = await prisma.ambulance.findUnique({ where: { plateNumber: payload.plateNumber } });
@@ -41,10 +42,13 @@ const createAmbulance = async (payload: ICreateAmbulancePayload, adminId: string
 	return ambulance;
 };
 
-const getAllAmbulances = async (query: IQuery) => {
+const getAllAmbulances = async (query: IQuery, isDemo = false) => {
 	const { page, limit, skip, sortBy, sortOrder } = buildPagination(query);
 
 	const where: Prisma.AmbulanceWhereInput = { isDeleted: false };
+	if (isDemo) {
+		where.driver = { is: { user: { is: { email: demoEmailFilter } } } };
+	}
 
 	if (query.status) where.status = query.status as any;
 	if (query.type) where.type = query.type as any;
@@ -66,9 +70,12 @@ const getAllAmbulances = async (query: IQuery) => {
 	return { data: ambulances, meta: buildMeta(page, limit, total) };
 };
 
-const getSingleAmbulance = async (id: string) => {
+const getSingleAmbulance = async (id: string, isDemo = false) => {
 	const ambulance = await prisma.ambulance.findUnique({
-		where: { id },
+		where: {
+			id,
+			...(isDemo ? { driver: { is: { user: { is: { email: demoEmailFilter } } } } } : {}),
+		},
 		include: { driver: { include: { user: { omit: { password: true } } } }, homeHospital: true },
 	});
 

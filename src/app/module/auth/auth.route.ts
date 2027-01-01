@@ -1,6 +1,7 @@
 import { Router } from "express";
 //import { Role } from "../../../generated/prisma";
 import { auth } from "../../middleware/checkAuth";
+import { demoAccountPolicy } from "../../middleware/demoAccountPolicy";
 import { strictRateLimiter } from "../../middleware/rateLimiter";
 import { validateRequest } from "../../middleware/validateRequest";
 import { AuthController } from "./auth.controller";
@@ -45,6 +46,7 @@ router.post("/logout", AuthController.logout);
 router.post(
 	"/forgot-password",
 	strictRateLimiter,
+	demoAccountPolicy,
 	validateRequest(AuthValidation.ForgotPasswordZodSchema),
 	AuthController.forgotPassword,
 );
@@ -52,6 +54,7 @@ router.post(
 router.post(
 	"/reset-password",
 	strictRateLimiter,
+	demoAccountPolicy,
 	validateRequest(AuthValidation.ResetPasswordZodSchema),
 	AuthController.resetPassword,
 );
@@ -59,6 +62,7 @@ router.post(
 router.patch(
 	"/change-password",
 	auth(Role.USER, Role.DRIVER, Role.ADMIN),
+	demoAccountPolicy,
 	validateRequest(AuthValidation.ChangePasswordZodSchema),
 	AuthController.changePassword,
 );

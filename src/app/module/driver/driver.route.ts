@@ -1,6 +1,7 @@
 import { Router } from "express";
 //import { Role } from "../../../generated/prisma";
 import { auth } from "../../middleware/checkAuth";
+import { demoAccountPolicy } from "../../middleware/demoAccountPolicy";
 import { validateRequest } from "../../middleware/validateRequest";
 import { DriverController } from "./driver.controller";
 import { DriverValidation } from "./driver.validation";
@@ -13,11 +14,12 @@ const router = Router();
 router.post(
 	"/",
 	auth(Role.ADMIN),
+	demoAccountPolicy,
 	validateRequest(DriverValidation.CreateDriverZodSchema),
 	DriverController.createDriver,
 );
 
-router.get("/", auth(Role.ADMIN), DriverController.getAllDrivers);
+router.get("/", auth(Role.ADMIN), demoAccountPolicy, DriverController.getAllDrivers);
 
 router.get("/me", auth(Role.DRIVER), DriverController.getMyDriverProfile);
 
@@ -35,11 +37,12 @@ router.patch(
 	DriverController.updateMyLocation,
 );
 
-router.get("/:driverId", auth(Role.ADMIN), DriverController.getSingleDriver);
+router.get("/:driverId", auth(Role.ADMIN), demoAccountPolicy, DriverController.getSingleDriver);
 
 router.patch(
 	"/:driverId",
 	auth(Role.ADMIN),
+	demoAccountPolicy,
 	validateRequest(DriverValidation.UpdateDriverZodSchema),
 	DriverController.updateDriver,
 );
@@ -47,6 +50,7 @@ router.patch(
 router.patch(
 	"/:driverId/verify",
 	auth(Role.ADMIN),
+	demoAccountPolicy,
 	validateRequest(DriverValidation.VerifyDriverZodSchema),
 	DriverController.verifyDriver,
 );
@@ -58,6 +62,6 @@ router.patch(
 	DriverController.updateMyLicensePhoto,
 );
 
-router.delete("/:driverId", auth(Role.ADMIN), DriverController.softDeleteDriver);
+router.delete("/:driverId", auth(Role.ADMIN), demoAccountPolicy, DriverController.softDeleteDriver);
 
 export const DriverRoutes = router;

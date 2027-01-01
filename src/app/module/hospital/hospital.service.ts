@@ -5,6 +5,7 @@ import type { IQuery } from "../../interfaces";
 import { AppError } from "../../utils/AppError";
 import { buildMeta, buildPagination } from "../../utils/pagination";
 import { Prisma } from "../../../../prisma/generated/prisma/client";
+import { demoEmailFilter } from "../../middleware/demoAccountPolicy";
 
 const createHospital = async (payload: Prisma.HospitalCreateInput, adminId: string) => {
 	const hospital = await prisma.hospital.create({ data: payload });
@@ -20,10 +21,20 @@ const createHospital = async (payload: Prisma.HospitalCreateInput, adminId: stri
 	return hospital;
 };
 
-const getAllHospitals = async (query: IQuery, activeOnly = false) => {
+const getAllHospitals = async (query: IQuery, activeOnly = false, isDemo = false) => {
 	const { page, limit, skip, sortBy, sortOrder } = buildPagination(query);
 
 	const where: Prisma.HospitalWhereInput = { isDeleted: false };
+	if (isDemo) {
+		where.AND = [
+			{
+				OR: [
+					{ emergencyRequests: { some: { caller: { email: demoEmailFilter } } } },
+					{ ambulances: { some: { driver: { is: { user: { is: { email: demoEmailFilter } } } } } } },
+				],
+			},
+		];
+	}
 
 	if (activeOnly) {
 		where.isActive = true;
@@ -45,8 +56,20 @@ const getAllHospitals = async (query: IQuery, activeOnly = false) => {
 	return { data: hospitals, meta: buildMeta(page, limit, total) };
 };
 
-const getSingleHospital = async (id: string) => {
-	const hospital = await prisma.hospital.findUnique({ where: { id } });
+const getSingleHospital = async (id: string, isDemo = false) => {
+	const hospital = await prisma.hospital.findFirst({
+		where: {
+			id,
+			...(isDemo
+				? {
+						OR: [
+							{ emergencyRequests: { some: { caller: { email: demoEmailFilter } } } },
+							{ ambulances: { some: { driver: { is: { user: { is: { email: demoEmailFilter } } } } } } },
+						],
+					}
+				: {}),
+		},
+	});
 	if (!hospital || hospital.isDeleted) {
 		throw new AppError(httpStatus.NOT_FOUND, "Hospital not found");
 	}

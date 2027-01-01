@@ -7,12 +7,14 @@ import { AppError } from "../utils/AppError";
 import { catchAsync } from "../utils/catchAsync";
 import { jwtUtils } from "../utils/jwt";
 import { Role } from "../../../prisma/generated/prisma/enums";
+import { isDemoEmail } from "./demoAccountPolicy";
 
 export interface RequestUser {
 	email: string;
 	name: string;
 	userId: string;
 	role: Role;
+	isDemo: boolean;
 }
 
 declare global {
@@ -68,7 +70,13 @@ export const auth = (...requiredRoles: Role[]) => {
 			);
 		}
 
-		req.user = { email, name, userId, role };
+		req.user = {
+			email,
+			name,
+			userId,
+			role,
+			isDemo: isDemoEmail(user.email),
+		};
 
 		next();
 	});

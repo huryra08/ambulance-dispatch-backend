@@ -1,0 +1,409 @@
+EMERGENCY AMBULANCE DISPATCH BACKEND
+PROJECT WALKTHROUGH
+
+This document describes the project as it exists in the source tree. It explains
+how an HTTP request travels through the application, what each major area does,
+how the features connect, and what appears incomplete or dependent on external
+setup.
+
+
+1. PROJECT AT A GLANCE
+
+This is a TypeScript and Express backend for an emergency ambulance dispatch
+service. It uses PostgreSQL for application data through Prisma, Redis for
+short-lived values such as OTPs and cached bKash tokens, and external services
+for email, Google sign-in, image hosting, and payment processing.
+
+The main business records are users, driver profiles, ambulances, hospitals,
+emergency requests, payments, notifications, and audit logs. The main workflow
+is:
+
+  A user reports an emergency.
+  An administrator chooses an available ambulance and its approved driver.
+  The driver updates the trip as it progresses and chooses a hospital.
+  The trip is completed and a payment can be recorded or collected.
+  The caller receives updates, and administrative actions are logged.
+
+Roles are USER, DRIVER, and ADMIN. Routes use these roles to control access.
+
+
+2. STARTUP AND CONFIGURATION
+
+package.json
+  Lists the runtime and development dependencies and the common commands:
+  "npm run dev" starts the TypeScript server with file watching,
+  "npm run build" compiles TypeScript into dist,
+  "npm start" runs the compiled server,
+  "npm run prisma:generate" generates Prisma client code,
+  "npm run prisma:migrate" runs Prisma's development migration command,
+  "npm run seed" ensures the configured super-admin account exists, and
+  "npm run seed:demo" creates or refreshes demonstration records.
+
+  The test script is currently a placeholder that exits with an error. There is
+  no working automated test suite configured in package.json.
+
+tsconfig.json
+  Enables strict TypeScript checking, uses Node's module resolution, and writes
+  compiled files to dist. Generated output is present in the repository.
+
+src/server.ts
+  Is the executable server entry point. It connects to PostgreSQL through
+  Prisma, attempts to connect to Redis, verifies SMTP, ensures the super-admin
+  account exists, and then starts listening on the configured port.
+  A PostgreSQL connection or super-admin startup failure prevents the server
+  from starting. Redis and SMTP checks currently warn and allow startup to
+  continue, though the features relying on those services may not work.
+
+src/app/config/index.ts
+  Loads .env from the process working directory and exposes configuration for
+  the server, database, authentication, Redis, SMTP, Cloudinary, bKash, and
+  SSLCommerz. Values are read from environment variables, with a few defaults.
+
+.env and .env.example
+  Hold local and example environment configuration. They should be treated as
+  sensitive configuration, not as application source. The checked-in example
+  file appears to contain populated environment-specific values rather than
+  only safe placeholders. Replace those with placeholders, and rotate any
+  credential that was real before sharing or deploying the project.
+
+prisma.config.ts and prisma7.config.ts
+  Configure Prisma to use prisma/schema/schema.prisma and DATABASE_URL.
+
+vercel.json
+  Configures Vercel to build/run dist/src/server.js and route incoming paths to
+  that entry point.
+
+
+3. WHAT HAPPENS TO AN INCOMING REQUEST
+
+The main HTTP setup is in src/app.ts. The order of middleware and routes matters:
+
+  1. Express creates the application.
+  2. Helmet adds standard HTTP security headers.
+  3. CORS allows the configured FRONTEND_URL and credentials.
+  4. Express parses URL-encoded and JSON request bodies.
+  5. Cookie-parser makes browser cookies available to handlers.
+  6. A global rate limiter allows up to 300 requests per 15-minute window.
+  7. The request is sent to a route group under /api/v1.
+  8. The route can apply authentication, role checks, input validation, and
+     feature-specific rate limiting before reaching its controller.
+  9. The controller calls a service and formats the result as an HTTP response.
+ 10. If no route matches, the not-found middleware returns a 404 response.
+ 11. Errors passed through catchAsync reach the global error handler.
+
+The route groups mounted in src/app.ts are:
+
+  /api/v1/auth
+  /api/v1/users
+  /api/v1/drivers
+  /api/v1/ambulances
+  /api/v1/hospitals
+  /api/v1/emergency-requests
+  /api/v1/payments
+  /api/v1/notifications
+  /api/v1/admin
+
+There is also a GET / health-style route at the root, returning a short message
+that the API is running.
+
+Authentication:
+  src/app/middleware/checkAuth.ts checks the access token in the accessToken
+  cookie or Authorization header. It verifies the token with the access-token
+  secret, checks the requested role, reloads the user from the database, and
+  rejects deleted or blocked accounts. A successful check adds the user ID,
+  name, email, and role to req.user for downstream code.
+
+Input validation:
+  src/app/middleware/validateRequest.ts validates request bodies with Zod
+  schemas defined by each module. On success it replaces req.body with the
+  parsed data. It also provides query validation, although most listed routes
+  do not apply it.
+
+Uploads:
+  src/app/middleware/upload.ts configures in-memory Multer upload handling.
+  It accepts JPEG, PNG, and WEBP image MIME types up to 5 MB. User avatars and
+  driver license photos use this middleware before uploading the buffer to
+  Cloudinary.
+
+Asynchronous errors:
+  src/app/utils/catchAsync.ts wraps asynchronous handlers and forwards thrown
+  errors to Express instead of leaving rejected promises unhandled.
+
+Responses:
+  src/app/utils/sendResponse.ts sends the standard success shape:
+  success, message, data, and optional pagination metadata. Controllers choose
+  the HTTP status code and success message.
+
+Error responses:
+  src/app/utils/AppError.ts represents an expected error with an HTTP status.
+  src/app/middleware/globalErrorHandler.ts converts application errors,
+  validation errors, malformed JSON, and recognized Prisma errors into JSON
+  responses with success=false, a message, and an errors array. Development
+  mode also logs the error and includes a stack. Unknown routes are handled
+  separately by src/app/middleware/notFound.ts.
+
+Rate limiting:
+  src/app/middleware/rateLimiter.ts defines the global limit plus stricter
+  limits for authentication attempts and emergency request submission.
+
+Pagination:
+  src/app/utils/pagination.ts supplies default page/limit/sort values and
+  produces total-page metadata. Feature services use it on list endpoints.
+
+
+4. FEATURE MODULES
+
+Most modules follow the same pattern:
+  route file: maps an HTTP method/path to middleware and a controller
+  validation file: describes acceptable request-body fields
+  controller file: reads the request, calls the service, and sends a response
+  service file: applies business rules and reads/writes through Prisma
+  interface file: describes TypeScript payload shapes where used
+
+Authentication - src/app/module/auth/
+  auth.route.ts exposes registration, email verification, login, Google login,
+  current-user lookup, token refresh, logout, forgot/reset password, and
+  authenticated password change.
+  auth.controller.ts validates the route-to-service handoff, sets HTTP-only
+  access and refresh cookies when tokens are issued, and formats responses.
+  auth.service.ts implements the business flow. Registration hashes a password,
+  stores a short-lived OTP and pending registration data in Redis, then emails
+  the OTP. Verification creates a USER and issues tokens. Login checks account
+  status and password. Google login verifies Google's ID token and creates or
+  links a user. Password reset uses an emailed OTP held in Redis. JWT creation
+  and verification use src/app/utils/jwt.ts.
+  auth.validation.ts and auth.interface.ts define the request shapes.
+  Templates for these emails live in src/app/templates/.
+
+Users - src/app/module/user/
+  Provides authenticated profile updates, personal notification listing,
+  marking one notification as read, and avatar upload. The user service omits
+  password fields from returned user records. Avatar storage is delegated to
+  src/app/lib/cloudinary.ts.
+
+Drivers - src/app/module/driver/
+  ADMIN can create a driver user and profile, list and inspect drivers, edit
+  driver details, approve/reject verification, and soft-delete a driver.
+  DRIVER can inspect their own profile, change availability, update their
+  location, and upload a license photo.
+  Driver creation makes the User and DriverProfile together in a database
+  transaction. A driver must be approved before becoming available. Location
+  updates also copy the coordinates to an attached ambulance. Re-uploading a
+  license photo resets verification to pending. Relevant actions can create
+  notifications and audit entries.
+  driver.interface.ts describes payloads; driver.validation.ts checks bodies.
+
+Ambulances - src/app/module/ambulance/
+  ADMIN can create, update, and soft-delete ambulances. ADMIN and DRIVER can
+  list or view them. The service checks unique plate numbers and optional driver
+  references, returns associated driver and home-hospital details, supports
+  status/type/search filters, and removes vehicles from use by marking them
+  deleted and out of service.
+  ambulance.interface.ts and ambulance.validation.ts describe and validate
+  inputs.
+
+Hospitals - src/app/module/hospital/
+  ADMIN can create, update, and soft-delete hospitals. ADMIN, DRIVER, and USER
+  can list hospitals and view one hospital. GET /api/v1/hospitals/active is
+  registered before the parameterized /:hospitalId route and restricts results
+  to active, non-deleted hospitals. Hospital list queries support pagination,
+  search, and active filtering. A driver may submit a new inactive hospital as
+  a destination during a trip; that hospital is awaiting administrator review.
+  hospital.validation.ts checks create and update request bodies.
+
+Emergency requests - src/app/module/emergencyRequest/
+  USER creates a request and can list their own requests or cancel their own
+  request. ADMIN can list all requests and assign an ambulance. DRIVER can list
+  assigned active requests, update trip status, and change the destination.
+  An authorized user can view an individual request.
+  Creation records patient details and pickup coordinates, notifies admins, and
+  writes an audit entry. Dispatch assignment checks the ambulance is available,
+  has an approved and available driver, and atomically marks the request,
+  ambulance, and driver as assigned/on-trip. The trip status follows an allowed
+  sequence from assignment through pickup, hospital arrival, and completion.
+  Driver updates are restricted to the driver assigned to the request.
+  Completion releases the ambulance and driver and creates a pending payment
+  record if one does not already exist. Cancellation also releases assigned
+  resources. The driver can choose an active hospital, or propose a new
+  inactive hospital. Notifications and audit records connect these actions to
+  callers and administrators.
+  emergencyRequest.interface.ts and emergencyRequest.validation.ts define and
+  validate request inputs. The service includes caller, driver, ambulance,
+  hospital, and payment details in request responses.
+
+Payments - src/app/module/payment/
+  The payment service supports bKash, SSLCommerz, and cash. USER can initiate a
+  gateway checkout for their own completed trip and view their payments.
+  DRIVER can confirm cash payment for a trip assigned to them when the trip is
+  at the hospital or completed and its fare is set. ADMIN can list all
+  payments. A caller or administrator can inspect an individual payment.
+  bKash callbacks and SSLCommerz success/failure/cancel/IPN endpoints receive
+  gateway results; successful flows verify/execute with the provider and update
+  payment status. Successful gateway payments send a receipt email, notify the
+  caller, and write an audit log.
+  payment.validation.ts and payment.interface.ts describe input fields.
+  Provider calls live in src/app/lib/bkash.ts and
+  src/app/lib/sslcommerz.ts.
+
+Notifications - src/app/module/notification/ and src/app/lib/notify.ts
+  Services create stored notifications for users and active administrators.
+  The notification API lists the signed-in user's notifications with pagination
+  and an unread count, and marks one or all as read. User-module routes also
+  expose a personal notification list and mark-one-read operation.
+  Notifications are stored and fetched through HTTP; no push or WebSocket
+  delivery layer appears in the source tree.
+
+Administrator tools - src/app/module/admin/
+  ADMIN can read dashboard totals, view a dispatch dashboard containing waiting
+  requests and eligible ambulances, assign an ambulance, review audit logs, list
+  users, and set a non-admin user's status to active or blocked.
+  The dispatch dashboard applies the same availability, verification, and
+  account-status requirements used by assignment. Assignment itself delegates
+  to the emergency-request service so the main dispatch rules stay in one place.
+  admin.validation.ts validates assignment and user-status bodies.
+
+
+5. DATA AND SHARED SERVICES
+
+prisma/schema/schema.prisma
+  Defines the PostgreSQL data model and enums:
+    User: identity, login provider, role, account status, and profile fields.
+    DriverProfile: license, verification, availability, and current location.
+    Ambulance: plate, type, status, location, assigned driver, and home hospital.
+    Hospital: address/location, emergency-unit and bed-capacity information,
+      active/deleted state.
+    EmergencyRequest: caller, patient, pickup, priority/status, assignment,
+      destination, trip timestamps, fare, and cancellation details.
+    Payment: gateway/status, amount, invoice, provider identifiers, and receipt
+      / verification information.
+    Notification: a user's message and read state.
+    AuditLog: who performed an action and which entity it affected.
+  Relations connect users to driver profiles, caller requests, audit records,
+  and notifications; trips connect callers, drivers, ambulances, hospitals,
+  and a payment.
+
+prisma/generated/prisma/
+  Contains generated Prisma client code and model/enum types. It is generated
+  from the schema and should not be treated as the place for business logic.
+
+src/app/lib/prisma.ts
+  Creates the shared Prisma client using Prisma's PostgreSQL driver adapter and
+  DATABASE_URL. Feature services use this shared instance.
+
+src/app/lib/redis.ts
+  Creates the shared Redis client and provides a helper for writing expiring
+  values. Registration/password OTPs and bKash authentication tokens depend on
+  Redis being available.
+
+src/app/lib/nodemailer.ts and src/app/templates/
+  Configure SMTP and provide EJS email templates for registration, welcome,
+  password recovery, password reset success, and payment receipts.
+
+src/app/lib/googleAuth.ts
+  Creates the Google OAuth client used to verify Google ID tokens.
+
+src/app/lib/cloudinary.ts
+  Configures Cloudinary and provides image upload, deletion, and public-ID
+  extraction helpers.
+
+src/app/lib/auditLog.ts
+  Writes an audit record. It logs write failures rather than stopping the main
+  business operation.
+
+src/app/lib/notify.ts
+  Writes user notifications and fans an administrator notification out to
+  active administrator accounts. Notification write failures are logged.
+
+src/app/utils/seed.ts
+  Idempotently creates the configured initial administrator if the account does
+  not already exist. It runs both as an npm seed command and during server
+  startup.
+
+prisma/seed-demo.ts
+  Creates or updates demo user, admin, driver, hospital, and ambulance records.
+  Its demo password is intended for local/demo usage only, not production.
+
+
+6. EXAMPLE REQUEST FLOW: DISPATCH A TRIP
+
+  1. The caller registers through /api/v1/auth/register. The auth route checks
+     the body and applies a strict rate limit.
+  2. AuthService hashes the password, stores an OTP and registration data in
+     Redis for five minutes, and sends the OTP using SMTP.
+  3. The caller verifies the OTP. The service creates a USER in PostgreSQL and
+     returns access and refresh tokens. The controller also sets HTTP-only
+     cookies.
+  4. The caller submits POST /api/v1/emergency-requests with an access token.
+     Authentication reloads the account and attaches it to req.user. The
+     emergency-request limiter and Zod schema run before the controller.
+  5. The controller calls EmergencyRequestService, which writes the request,
+     notifies administrators, and records an audit event.
+  6. ADMIN views the dispatch dashboard. It shows requested trips and ambulances
+     whose drivers are active, approved, and available.
+  7. ADMIN assigns an ambulance. In a transaction, the service validates the
+     ambulance and driver, claims the still-requested trip, marks the vehicle
+     and driver on-trip, then notifies the caller and driver.
+  8. DRIVER reads their assigned requests and advances the trip through the
+     allowed statuses. A driver can update a destination during the supported
+     part of the trip, selecting an active hospital or proposing a new one.
+  9. On completion, the service marks the trip complete, returns the ambulance
+     and driver to available, and makes a pending payment record.
+ 10. The caller can pay through bKash or SSLCommerz, or the assigned driver can
+     confirm cash under the service's status/fare rules.
+ 11. Controllers return the result through sendResponse. If any step throws,
+     catchAsync forwards the error to the global error handler, which turns it
+     into the project's JSON error shape.
+
+
+7. WHAT HAS BEEN BUILT SO FAR
+
+  - Express API startup, JSON/cookie parsing, CORS, security headers, and rate
+    limiting.
+  - Role-based access checks using signed JWT access tokens.
+  - Credential registration with email OTP verification, login, Google
+    sign-in, token refresh/logout, and password recovery/change flows.
+  - User profile, avatar, and notification operations.
+  - Driver creation, verification, availability/location updates, and license
+    photo upload.
+  - Ambulance and hospital management, including soft deletion.
+  - Emergency request submission, admin dispatch, driver trip progression,
+    destination selection, cancellation, and notifications/audit events.
+  - Dashboard, dispatch queue, audit-log, user-list, and account-status admin
+    endpoints.
+  - Payment initiation and callback handling for bKash and SSLCommerz, plus
+    driver-confirmed cash payment.
+  - Prisma schema and generated client, server startup seeding, and a demo-data
+    seed script.
+  - Vercel routing/build configuration.
+
+
+8. WHAT APPEARS UNFINISHED OR NEEDS ATTENTION
+
+  - Automated tests are not set up: "npm test" currently always exits with an
+    error saying no test is specified.
+  - No README or operator guide was present in the inspected root files before
+    this walkthrough. This file documents architecture, but it does not replace
+    setup instructions or API reference documentation.
+  - No prisma/migrations directory was present in the inspected Prisma folder.
+    A schema exists, but this checkout does not show migration history. Confirm
+    how database schema changes are applied in each environment.
+  - Production behavior depends on real PostgreSQL, Redis, SMTP, Google OAuth,
+    Cloudinary, bKash, SSLCommerz, frontend URL, and JWT configuration. This
+    source inspection does not verify those services or their callback URLs.
+    Redis and SMTP failures only warn at startup, while features that use them
+    require them to work.
+  - The checked-in .env.example appears to contain environment-specific values
+    instead of entirely safe placeholders. Review it, replace values with
+    placeholders, and rotate any exposed credentials that were real. Never
+    include secret values in documentation or commit them to source control.
+  - The notification feature stores messages and exposes list/read APIs, but
+    there is no realtime push/WebSocket delivery implementation in the source.
+  - The bKash helper defines a payment-status query helper, but the inspected
+    payment flow does not call it. Confirm whether gateway reconciliation or
+    periodic status checks are intended.
+  - The deployment configuration points Vercel to compiled dist output. A
+    deployment therefore depends on the build output being produced and on all
+    required environment variables being configured in the hosting platform.
+
+These are observations from the current source and file layout; they are not a
+claim that every external integration or deployment path has been exercised.

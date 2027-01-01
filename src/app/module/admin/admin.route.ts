@@ -1,30 +1,33 @@
-import { Role } from './../../../../prisma/generated/prisma/enums';
 import { Router } from "express";
 import { auth } from "../../middleware/checkAuth";
+import { demoAccountPolicy } from "../../middleware/demoAccountPolicy";
 import { validateRequest } from "../../middleware/validateRequest";
 import { AdminController } from "./admin.controller";
 import { AdminValidation } from "./admin.validation";
+import { Role } from "../../../../prisma/generated/prisma/enums";
 
 const router = Router();
 
-router.get("/dashboard-stats", auth(Role.ADMIN), AdminController.getDashboardStats);
+router.use(auth(Role.ADMIN));
 
-router.get("/dispatch", auth(Role.ADMIN), AdminController.getDispatchDashboard);
+router.get("/dashboard-stats", demoAccountPolicy, AdminController.getDashboardStats);
+
+router.get("/dispatch", demoAccountPolicy, AdminController.getDispatchDashboard);
 
 router.post(
 	"/dispatch/:requestId/assign",
-	auth(Role.ADMIN),
+	demoAccountPolicy,
 	validateRequest(AdminValidation.AssignAmbulanceZodSchema),
 	AdminController.assignAmbulance,
 );
 
-router.get("/audit-logs", auth(Role.ADMIN), AdminController.getAuditLogs);
+router.get("/audit-logs", demoAccountPolicy, AdminController.getAuditLogs);
 
-router.get("/users", auth(Role.ADMIN), AdminController.getAllUsers);
+router.get("/users", demoAccountPolicy, AdminController.getAllUsers);
 
 router.patch(
 	"/users/:userId/status",
-	auth(Role.ADMIN),
+	demoAccountPolicy,
 	validateRequest(AdminValidation.UpdateUserStatusZodSchema),
 	AdminController.updateUserStatus,
 );

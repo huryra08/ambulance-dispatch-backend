@@ -7,7 +7,11 @@ import { NotificationService } from "./notification.service";
 
 const getMyNotifications = catchAsync(async (req: Request, res: Response) => {
 	const user = req.user as RequestUser;
-	const result = await NotificationService.getMyNotifications(user.userId, req.query);
+	const result = await NotificationService.getMyNotifications(
+		user.userId,
+		req.query,
+		user.isDemo && user.role === "ADMIN",
+	);
 
 	sendResponse(res, {
 		statusCode: httpStatus.OK,

@@ -17,7 +17,7 @@ const createRequest = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllRequests = catchAsync(async (req: Request, res: Response) => {
-	const result = await EmergencyRequestService.getAllRequests(req.query);
+	const result = await EmergencyRequestService.getAllRequests(req.query, req.user?.isDemo ?? false);
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
 		success: true,
@@ -62,7 +62,7 @@ const getSingleRequest = catchAsync(async (req: Request, res: Response) => {
 		});
 	}
 
-	const result = await EmergencyRequestService.getSingleRequest(requestId);
+	const result = await EmergencyRequestService.getSingleRequest(requestId, req.user?.isDemo ?? false);
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
 		success: true,

@@ -17,7 +17,7 @@ const createAmbulance = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllAmbulances = catchAsync(async (req: Request, res: Response) => {
-	const result = await AmbulanceService.getAllAmbulances(req.query);
+	const result = await AmbulanceService.getAllAmbulances(req.query, req.user?.isDemo ?? false);
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
 		success: true,
@@ -29,7 +29,7 @@ const getAllAmbulances = catchAsync(async (req: Request, res: Response) => {
 
 const getSingleAmbulance = catchAsync(async (req: Request, res: Response) => {
 	const ambulanceId = req.params.ambulanceId as string;
-	const result = await AmbulanceService.getSingleAmbulance(ambulanceId);
+	const result = await AmbulanceService.getSingleAmbulance(ambulanceId, req.user?.isDemo ?? false);
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
 		success: true,

@@ -2,6 +2,7 @@ import httpStatus from "http-status";
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../utils/AppError";
 import { deleteFromCloudinary, extractPublicIdFromUrl, uploadBufferToCloudinary } from "../../lib/cloudinary";
+import { getDemoAdminNotifications } from "../notification/notification.service";
 
 const updateMyProfile = async (userId: string, payload: { name?: string; phone?: string }) => {
 	const user = await prisma.user.update({
@@ -13,7 +14,11 @@ const updateMyProfile = async (userId: string, payload: { name?: string; phone?:
 	return user;
 };
 
-const getMyNotifications = async (userId: string) => {
+const getMyNotifications = async (userId: string, isDemoAdmin = false) => {
+	if (isDemoAdmin) {
+		return (await getDemoAdminNotifications(userId)).slice(0, 50);
+	}
+
 	return prisma.notification.findMany({
 		where: { userId },
 		orderBy: { createdAt: "desc" },

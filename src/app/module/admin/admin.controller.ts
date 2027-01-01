@@ -6,7 +6,7 @@ import { sendResponse } from "../../utils/sendResponse";
 import { AdminService } from "./admin.service";
 
 const getDashboardStats = catchAsync(async (_req: Request, res: Response) => {
-	const result = await AdminService.getDashboardStats();
+	const result = await AdminService.getDashboardStats(_req.user?.isDemo ?? false);
 
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
@@ -17,7 +17,7 @@ const getDashboardStats = catchAsync(async (_req: Request, res: Response) => {
 });
 
 const getDispatchDashboard = catchAsync(async (req: Request, res: Response) => {
-	const result = await AdminService.getDispatchDashboard(req.query);
+	const result = await AdminService.getDispatchDashboard(req.query, req.user?.isDemo ?? false);
 
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
@@ -52,7 +52,7 @@ const assignAmbulance = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAuditLogs = catchAsync(async (req: Request, res: Response) => {
-	const result = await AdminService.getAuditLogs(req.query);
+	const result = await AdminService.getAuditLogs(req.query, req.user?.isDemo ?? false);
 
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
@@ -64,7 +64,7 @@ const getAuditLogs = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllUsers = catchAsync(async (req: Request, res: Response) => {
-	const result = await AdminService.getAllUsers(req.query);
+	const result = await AdminService.getAllUsers(req.query, req.user?.isDemo ?? false);
 
 	sendResponse(res, {
 		statusCode: httpStatus.OK,

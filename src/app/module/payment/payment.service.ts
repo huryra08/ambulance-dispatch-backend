@@ -23,6 +23,7 @@ import type {
 } from "./payment.interface";
 import { Prisma } from "../../../../prisma/generated/prisma/client";
 import { randomUUID } from "node:crypto";
+import { demoEmailFilter, isDemoEmail } from "../../middleware/demoAccountPolicy";
 
 const getFullTrip = async (emergencyRequestId: string) => {
 	const trip = await prisma.emergencyRequest.findUnique({
@@ -438,10 +439,11 @@ const getMyPayments = async (user: RequestUser, query: IQuery) => {
 	return { data: payments, meta: buildMeta(page, limit, total) };
 };
 
-const getAllPayments = async (query: IQuery) => {
+const getAllPayments = async (query: IQuery, isDemo = false) => {
 	const { page, limit, skip, sortBy, sortOrder } = buildPagination(query);
 
 	const where: Prisma.PaymentWhereInput = {};
+	if (isDemo) where.emergencyRequest = { caller: { email: demoEmailFilter } };
 	if (query.status) where.status = query.status as any;
 	if (query.gateway) where.gateway = query.gateway as any;
 
@@ -453,7 +455,12 @@ const getAllPayments = async (query: IQuery) => {
 			orderBy: { [sortBy]: sortOrder },
 			include: {
 				emergencyRequest: {
-					select: { id: true, pickupAddress: true, status: true, caller: { select: { name: true, email: true } } },
+					select: {
+						id: true,
+						pickupAddress: true,
+						status: true,
+						caller: { select: { id: true, name: true, email: true, phone: true } },
+					},
 				},
 			},
 		}),
@@ -466,13 +473,24 @@ const getAllPayments = async (query: IQuery) => {
 const getSinglePayment = async (paymentId: string, user: RequestUser) => {
 	const payment = await prisma.payment.findUnique({
 		where: { id: paymentId },
-		include: { emergencyRequest: { include: { caller: true } } },
+		include: {
+			emergencyRequest: {
+				include: {
+					caller: {
+						select: { id: true, name: true, email: true, phone: true, role: true, profileImage: true },
+					},
+				},
+			},
+		},
 	});
 
 	if (!payment) throw new AppError(httpStatus.NOT_FOUND, "Payment not found");
 
 	if (user.role === "USER" && payment.emergencyRequest.callerId !== user.userId) {
 		throw new AppError(httpStatus.FORBIDDEN, "You are not allowed to view this payment");
+	}
+	if (user.role === "ADMIN" && user.isDemo && !isDemoEmail(payment.emergencyRequest.caller.email)) {
+		throw new AppError(httpStatus.NOT_FOUND, "Payment not found");
 	}
 
 	return payment;

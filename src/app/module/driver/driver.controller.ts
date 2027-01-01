@@ -16,7 +16,7 @@ const createDriver = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllDrivers = catchAsync(async (req: Request, res: Response) => {
-	const result = await DriverService.getAllDrivers(req.query);
+	const result = await DriverService.getAllDrivers(req.query, req.user?.isDemo ?? false);
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
 		success: true,
@@ -38,7 +38,7 @@ const getSingleDriver = catchAsync(async (req: Request, res: Response) => {
 		});
 	}
 
-	const result = await DriverService.getSingleDriver(driverId);
+	const result = await DriverService.getSingleDriver(driverId, req.user?.isDemo ?? false);
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
 		success: true,

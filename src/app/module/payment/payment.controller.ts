@@ -111,7 +111,7 @@ const getMyPayments = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllPayments = catchAsync(async (req: Request, res: Response) => {
-	const result = await PaymentService.getAllPayments(req.query);
+	const result = await PaymentService.getAllPayments(req.query, req.user?.isDemo ?? false);
 
 	sendResponse(res, {
 		statusCode: httpStatus.OK,

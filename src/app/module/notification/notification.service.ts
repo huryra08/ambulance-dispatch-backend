@@ -3,11 +3,50 @@ import { prisma } from "../../lib/prisma";
 import type { IQuery } from "../../interfaces";
 import { AppError } from "../../utils/AppError";
 import { buildMeta, buildPagination } from "../../utils/pagination";
+import { demoEmailFilter } from "../../middleware/demoAccountPolicy";
 
-const getMyNotifications = async (userId: string, query: IQuery) => {
+export const getDemoAdminNotifications = async (userId: string, query: IQuery = {}) => {
+	const demoRequests = await prisma.emergencyRequest.findMany({
+		where: { caller: { email: demoEmailFilter } },
+		select: { id: true },
+	});
+	const demoRequestIds = new Set(demoRequests.map(({ id }) => id));
+	const notifications = await prisma.notification.findMany({
+		where: {
+			userId,
+			...(query.isRead !== undefined ? { isRead: query.isRead === "true" } : {}),
+		},
+		orderBy: { createdAt: "desc" },
+	});
+
+	return notifications.filter((notification) => {
+		const meta = notification.meta;
+		return (
+			typeof meta === "object" &&
+			meta !== null &&
+			"emergencyRequestId" in meta &&
+			typeof meta.emergencyRequestId === "string" &&
+			demoRequestIds.has(meta.emergencyRequestId)
+		);
+	});
+};
+
+const getMyNotifications = async (userId: string, query: IQuery, isDemoAdmin = false) => {
 	const { page, limit, skip } = buildPagination(query);
 
 	const where = { userId, ...(query.isRead !== undefined ? { isRead: query.isRead === "true" } : {}) };
+
+	if (isDemoAdmin) {
+		const notifications = await getDemoAdminNotifications(userId, query);
+		const unreadCount = notifications.filter(({ isRead }) => !isRead).length;
+		const total = notifications.length;
+
+		return {
+			data: notifications.slice(skip, skip + limit),
+			meta: buildMeta(page, limit, total),
+			unreadCount,
+		};
+	}
 
 	const [notifications, total, unreadCount] = await Promise.all([
 		prisma.notification.findMany({ where, take: limit, skip, orderBy: { createdAt: "desc" } }),
@@ -34,6 +73,7 @@ const markAllAsRead = async (userId: string) => {
 };
 
 export const NotificationService = {
+	getDemoAdminNotifications,
 	getMyNotifications,
 	markAsRead,
 	markAllAsRead,

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { auth } from "../../middleware/checkAuth";
+import { demoAccountPolicy } from "../../middleware/demoAccountPolicy";
 import { validateRequest } from "../../middleware/validateRequest";
 import { PaymentController } from "./payment.controller";
 import { PaymentValidation } from "./payment.validation";
@@ -39,7 +40,7 @@ router.post("/sslcommerz/ipn", PaymentController.sslCommerzIpn);
 
 
 router.get("/my-payments", auth(Role.USER), PaymentController.getMyPayments);
-router.get("/all-payments", auth(Role.ADMIN), PaymentController.getAllPayments);
-router.get("/:paymentId", auth(Role.USER, Role.ADMIN), PaymentController.getSinglePayment);
+router.get("/all-payments", auth(Role.ADMIN), demoAccountPolicy, PaymentController.getAllPayments);
+router.get("/:paymentId", auth(Role.USER, Role.ADMIN), demoAccountPolicy, PaymentController.getSinglePayment);
 
 export const PaymentRoutes = router;

@@ -18,6 +18,7 @@ import type {
 import { AuthProvider, DriverAvailability, Role, UserStatus } from "../../../../prisma/generated/prisma/enums";
 import { Prisma } from "../../../../prisma/generated/prisma/client";
 import { deleteFromCloudinary, extractPublicIdFromUrl, uploadBufferToCloudinary } from "../../lib/cloudinary";
+import { demoEmailFilter } from "../../middleware/demoAccountPolicy";
 
 /**
  * ADMIN creates a driver account: a User (role=DRIVER) plus its
@@ -81,10 +82,11 @@ const createDriver = async (payload: ICreateDriverPayload) => {
 	return driver;
 };
 
-const getAllDrivers = async (query: IQuery) => {
+const getAllDrivers = async (query: IQuery, isDemo = false) => {
 	const { page, limit, skip, sortBy, sortOrder } = buildPagination(query);
 
 	const where: Prisma.DriverProfileWhereInput = { isDeleted: false };
+	if (isDemo) where.user = { email: demoEmailFilter };
 
 	if (query.verificationStatus) {
 		where.verificationStatus = query.verificationStatus as any;
@@ -114,9 +116,12 @@ const getAllDrivers = async (query: IQuery) => {
 	return { data: drivers, meta: buildMeta(page, limit, total) };
 };
 
-const getSingleDriver = async (driverId: string) => {
+const getSingleDriver = async (driverId: string, isDemo = false) => {
 	const driver = await prisma.driverProfile.findUnique({
-		where: { id: driverId },
+		where: {
+			id: driverId,
+			...(isDemo ? { user: { email: demoEmailFilter } } : {}),
+		},
 		include: { user: { omit: { password: true } }, ambulance: true },
 	});
 

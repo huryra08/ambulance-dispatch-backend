@@ -17,7 +17,22 @@ const createHospital = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllHospitals = catchAsync(async (req: Request, res: Response) => {
-	const result = await HospitalService.getAllHospitals(req.query, req.user?.role === "DRIVER");
+	const result = await HospitalService.getAllHospitals(
+		req.query,
+		req.user?.role === "DRIVER",
+		req.user?.isDemo ?? false,
+	);
+	sendResponse(res, {
+		statusCode: httpStatus.OK,
+		success: true,
+		message: "Hospitals fetched successfully",
+		data: result.data,
+		meta: result.meta,
+	});
+});
+
+const getActiveHospitals = catchAsync(async (req: Request, res: Response) => {
+	const result = await HospitalService.getAllHospitals(req.query, true, req.user?.isDemo ?? false);
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
 		success: true,
@@ -31,7 +46,7 @@ const getSingleHospital = catchAsync(async (req: Request, res: Response) => {
 	const hospitalId = Array.isArray(req.params.hospitalId)
 		? req.params.hospitalId[0]
 		: req.params.hospitalId;
-	const result = await HospitalService.getSingleHospital(hospitalId as string);
+	const result = await HospitalService.getSingleHospital(hospitalId as string, req.user?.isDemo ?? false);
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
 		success: true,
@@ -70,6 +85,7 @@ const softDeleteHospital = catchAsync(async (req: Request, res: Response) => {
 export const HospitalController = {
 	createHospital,
 	getAllHospitals,
+	getActiveHospitals,
 	getSingleHospital,
 	updateHospital,
 	softDeleteHospital,
