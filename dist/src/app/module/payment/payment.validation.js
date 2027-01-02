@@ -9,8 +9,12 @@ const InitiatePaymentZodSchema = zod_1.z.object({
 const BkashExecuteZodSchema = zod_1.z.object({
     paymentID: zod_1.z.string().min(1),
 });
+const ConfirmCashPaymentZodSchema = zod_1.z.object({
+    emergencyRequestId: zod_1.z.string().uuid(),
+});
 exports.PaymentValidation = {
     InitiatePaymentZodSchema,
     BkashExecuteZodSchema,
+    ConfirmCashPaymentZodSchema,
 };
 //# sourceMappingURL=payment.validation.js.map

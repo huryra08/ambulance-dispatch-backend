@@ -9,6 +9,7 @@ const auditLog_1 = require("../../lib/auditLog");
 const prisma_1 = require("../../lib/prisma");
 const AppError_1 = require("../../utils/AppError");
 const pagination_1 = require("../../utils/pagination");
+const demoAccountPolicy_1 = require("../../middleware/demoAccountPolicy");
 const createAmbulance = async (payload, adminId) => {
     const existing = await prisma_1.prisma.ambulance.findUnique({ where: { plateNumber: payload.plateNumber } });
     if (existing) {
@@ -38,9 +39,12 @@ const createAmbulance = async (payload, adminId) => {
     });
     return ambulance;
 };
-const getAllAmbulances = async (query) => {
+const getAllAmbulances = async (query, isDemo = false) => {
     const { page, limit, skip, sortBy, sortOrder } = (0, pagination_1.buildPagination)(query);
     const where = { isDeleted: false };
+    if (isDemo) {
+        where.driver = { is: { user: { is: { email: demoAccountPolicy_1.demoEmailFilter } } } };
+    }
     if (query.status)
         where.status = query.status;
     if (query.type)
@@ -60,9 +64,12 @@ const getAllAmbulances = async (query) => {
     ]);
     return { data: ambulances, meta: (0, pagination_1.buildMeta)(page, limit, total) };
 };
-const getSingleAmbulance = async (id) => {
+const getSingleAmbulance = async (id, isDemo = false) => {
     const ambulance = await prisma_1.prisma.ambulance.findUnique({
-        where: { id },
+        where: {
+            id,
+            ...(isDemo ? { driver: { is: { user: { is: { email: demoAccountPolicy_1.demoEmailFilter } } } } } : {}),
+        },
         include: { driver: { include: { user: { omit: { password: true } } } }, homeHospital: true },
     });
     if (!ambulance || ambulance.isDeleted) {

@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 export declare const PaymentController: {
     initiatePayment: (req: Request, res: Response, next: import("express").NextFunction) => Promise<void>;
+    confirmCashPayment: (req: Request, res: Response, next: import("express").NextFunction) => Promise<void>;
     bkashExecute: (req: Request, res: Response, next: import("express").NextFunction) => Promise<void>;
     bkashCallback: (req: Request, res: Response, next: import("express").NextFunction) => Promise<void>;
     sslCommerzSuccess: (req: Request, res: Response, next: import("express").NextFunction) => Promise<void>;

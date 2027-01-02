@@ -20,7 +20,7 @@ const updateMyProfile = (0, catchAsync_1.catchAsync)(async (req, res) => {
 });
 const getMyNotifications = (0, catchAsync_1.catchAsync)(async (req, res) => {
     const user = req.user;
-    const result = await user_service_1.UserService.getMyNotifications(user.userId);
+    const result = await user_service_1.UserService.getMyNotifications(user.userId, user.isDemo && user.role === "ADMIN");
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,

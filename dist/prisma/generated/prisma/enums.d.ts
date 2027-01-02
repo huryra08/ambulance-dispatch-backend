@@ -69,6 +69,7 @@ export type RequestStatus = (typeof RequestStatus)[keyof typeof RequestStatus];
 export declare const PaymentGateway: {
     readonly BKASH: 'BKASH';
     readonly SSLCOMMERZ: 'SSLCOMMERZ';
+    readonly CASH: 'CASH';
 };
 export type PaymentGateway = (typeof PaymentGateway)[keyof typeof PaymentGateway];
 export declare const PaymentStatus: {

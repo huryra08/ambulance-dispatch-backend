@@ -8,6 +8,7 @@ const http_status_1 = __importDefault(require("http-status"));
 const prisma_1 = require("../../lib/prisma");
 const AppError_1 = require("../../utils/AppError");
 const cloudinary_1 = require("../../lib/cloudinary");
+const notification_service_1 = require("../notification/notification.service");
 const updateMyProfile = async (userId, payload) => {
     const user = await prisma_1.prisma.user.update({
         where: { id: userId },
@@ -16,7 +17,10 @@ const updateMyProfile = async (userId, payload) => {
     });
     return user;
 };
-const getMyNotifications = async (userId) => {
+const getMyNotifications = async (userId, isDemoAdmin = false) => {
+    if (isDemoAdmin) {
+        return (await (0, notification_service_1.getDemoAdminNotifications)(userId)).slice(0, 50);
+    }
     return prisma_1.prisma.notification.findMany({
         where: { userId },
         orderBy: { createdAt: "desc" },

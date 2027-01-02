@@ -19,7 +19,7 @@ const createAmbulance = (0, catchAsync_1.catchAsync)(async (req, res) => {
     });
 });
 const getAllAmbulances = (0, catchAsync_1.catchAsync)(async (req, res) => {
-    const result = await ambulance_service_1.AmbulanceService.getAllAmbulances(req.query);
+    const result = await ambulance_service_1.AmbulanceService.getAllAmbulances(req.query, req.user?.isDemo ?? false);
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,
@@ -30,7 +30,7 @@ const getAllAmbulances = (0, catchAsync_1.catchAsync)(async (req, res) => {
 });
 const getSingleAmbulance = (0, catchAsync_1.catchAsync)(async (req, res) => {
     const ambulanceId = req.params.ambulanceId;
-    const result = await ambulance_service_1.AmbulanceService.getSingleAmbulance(ambulanceId);
+    const result = await ambulance_service_1.AmbulanceService.getSingleAmbulance(ambulanceId, req.user?.isDemo ?? false);
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,

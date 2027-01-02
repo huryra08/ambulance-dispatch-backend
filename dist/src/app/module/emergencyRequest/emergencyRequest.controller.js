@@ -19,7 +19,7 @@ const createRequest = (0, catchAsync_1.catchAsync)(async (req, res) => {
     });
 });
 const getAllRequests = (0, catchAsync_1.catchAsync)(async (req, res) => {
-    const result = await emergencyRequest_service_1.EmergencyRequestService.getAllRequests(req.query);
+    const result = await emergencyRequest_service_1.EmergencyRequestService.getAllRequests(req.query, req.user?.isDemo ?? false);
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,
@@ -59,7 +59,7 @@ const getSingleRequest = (0, catchAsync_1.catchAsync)(async (req, res) => {
             data: null,
         });
     }
-    const result = await emergencyRequest_service_1.EmergencyRequestService.getSingleRequest(requestId);
+    const result = await emergencyRequest_service_1.EmergencyRequestService.getSingleRequest(requestId, req.user?.isDemo ?? false);
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,

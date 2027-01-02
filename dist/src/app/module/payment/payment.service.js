@@ -16,6 +16,9 @@ const nodemailer_1 = require("../../lib/nodemailer");
 const prisma_1 = require("../../lib/prisma");
 const AppError_1 = require("../../utils/AppError");
 const pagination_1 = require("../../utils/pagination");
+const client_1 = require("../../../../prisma/generated/prisma/client");
+const node_crypto_1 = require("node:crypto");
+const demoAccountPolicy_1 = require("../../middleware/demoAccountPolicy");
 const getFullTrip = async (emergencyRequestId) => {
     const trip = await prisma_1.prisma.emergencyRequest.findUnique({
         where: { id: emergencyRequestId },
@@ -46,6 +49,9 @@ const initiatePayment = async (user, payload) => {
     if (trip.callerId !== user.userId) {
         throw new AppError_1.AppError(http_status_1.default.FORBIDDEN, "You can only pay for your own trips");
     }
+    if (trip.payment?.status === "PAID") {
+        throw new AppError_1.AppError(http_status_1.default.BAD_REQUEST, "This trip has already been paid for");
+    }
     if (trip.status !== "COMPLETED") {
         throw new AppError_1.AppError(http_status_1.default.BAD_REQUEST, `Trip must be completed before payment. Current status: ${trip.status}`);
     }
@@ -59,9 +65,6 @@ const initiatePayment = async (user, payload) => {
                 status: "PENDING",
             },
         }));
-    if (payment.status === "PAID") {
-        throw new AppError_1.AppError(http_status_1.default.BAD_REQUEST, "This trip has already been paid for");
-    }
     await prisma_1.prisma.payment.update({
         where: { id: payment.id },
         data: { gateway: payload.gateway, status: "PENDING", failureReason: null },
@@ -98,6 +101,106 @@ const initiatePayment = async (user, payload) => {
         },
     });
     return { gateway: "SSLCOMMERZ", GatewayPageURL: result.GatewayPageURL };
+};
+const confirmCashPayment = async (driverUser, payload) => {
+    const driver = await prisma_1.prisma.driverProfile.findUnique({
+        where: { userId: driverUser.userId },
+        select: { id: true, isDeleted: true },
+    });
+    if (!driver || driver.isDeleted) {
+        throw new AppError_1.AppError(http_status_1.default.NOT_FOUND, "Driver profile not found");
+    }
+    const merchantInvoiceNumber = `CASH-${(0, node_crypto_1.randomUUID)()}`;
+    const { payment, callerId } = await prisma_1.prisma.$transaction(async (tx) => {
+        const request = await tx.emergencyRequest.findUnique({
+            where: { id: payload.emergencyRequestId },
+            select: {
+                id: true,
+                callerId: true,
+                driverId: true,
+                status: true,
+                fareAmount: true,
+                isDeleted: true,
+            },
+        });
+        if (!request || request.isDeleted) {
+            throw new AppError_1.AppError(http_status_1.default.NOT_FOUND, "Emergency request not found");
+        }
+        if (request.driverId !== driver.id) {
+            throw new AppError_1.AppError(http_status_1.default.FORBIDDEN, "You are not assigned to this request");
+        }
+        if (request.status !== "ARRIVED_AT_HOSPITAL" && request.status !== "COMPLETED") {
+            throw new AppError_1.AppError(http_status_1.default.BAD_REQUEST, `Cash payment can only be confirmed when request status is ARRIVED_AT_HOSPITAL or COMPLETED. Current status: ${request.status}`);
+        }
+        if (request.fareAmount === null) {
+            throw new AppError_1.AppError(http_status_1.default.BAD_REQUEST, "Request fare amount is not set");
+        }
+        const existingPayment = await tx.payment.findUnique({
+            where: { emergencyRequestId: request.id },
+            select: { id: true, status: true },
+        });
+        if (existingPayment?.status === "PAID") {
+            throw new AppError_1.AppError(http_status_1.default.BAD_REQUEST, "This trip has already been paid for");
+        }
+        const paymentData = {
+            gateway: "CASH",
+            status: "PAID",
+            amount: request.fareAmount,
+            merchantInvoiceNumber,
+            paidAt: new Date(),
+            bkashPaymentId: null,
+            bkashTrxId: null,
+            sslTranId: null,
+            sslValId: null,
+            sslCardType: null,
+            sslBankTranId: null,
+            gatewayInitResponse: client_1.Prisma.DbNull,
+            gatewayVerifyResponse: client_1.Prisma.DbNull,
+            failureReason: null,
+        };
+        if (existingPayment) {
+            const update = await tx.payment.updateMany({
+                where: { id: existingPayment.id, status: { not: "PAID" } },
+                data: paymentData,
+            });
+            if (update.count === 0) {
+                throw new AppError_1.AppError(http_status_1.default.BAD_REQUEST, "This trip has already been paid for");
+            }
+            return {
+                payment: await tx.payment.findUniqueOrThrow({
+                    where: { id: existingPayment.id },
+                }),
+                callerId: request.callerId,
+            };
+        }
+        return {
+            payment: await tx.payment.create({
+                data: {
+                    ...paymentData,
+                    emergencyRequestId: request.id,
+                },
+            }),
+            callerId: request.callerId,
+        };
+    });
+    await Promise.allSettled([
+        (0, notify_1.createNotification)({
+            userId: callerId,
+            type: "PAYMENT_RECEIVED",
+            title: "Cash payment received",
+            message: `Cash payment of ${payment.amount} BDT for your emergency request was confirmed.`,
+            meta: { emergencyRequestId: payload.emergencyRequestId, paymentId: payment.id },
+        }),
+        (0, auditLog_1.writeAuditLog)({
+            actorId: driverUser.userId,
+            action: "PAYMENT",
+            entityType: "Payment",
+            entityId: payment.id,
+            message: `Cash payment confirmed for emergency request ${payload.emergencyRequestId}`,
+            meta: { emergencyRequestId: payload.emergencyRequestId, amount: String(payment.amount) },
+        }),
+    ]);
+    return payment;
 };
 const executeBkashPaymentFlow = async (payload) => {
     const payment = await prisma_1.prisma.payment.findUnique({
@@ -253,9 +356,11 @@ const getMyPayments = async (user, query) => {
     ]);
     return { data: payments, meta: (0, pagination_1.buildMeta)(page, limit, total) };
 };
-const getAllPayments = async (query) => {
+const getAllPayments = async (query, isDemo = false) => {
     const { page, limit, skip, sortBy, sortOrder } = (0, pagination_1.buildPagination)(query);
     const where = {};
+    if (isDemo)
+        where.emergencyRequest = { caller: { email: demoAccountPolicy_1.demoEmailFilter } };
     if (query.status)
         where.status = query.status;
     if (query.gateway)
@@ -268,7 +373,12 @@ const getAllPayments = async (query) => {
             orderBy: { [sortBy]: sortOrder },
             include: {
                 emergencyRequest: {
-                    select: { id: true, pickupAddress: true, status: true, caller: { select: { name: true, email: true } } },
+                    select: {
+                        id: true,
+                        pickupAddress: true,
+                        status: true,
+                        caller: { select: { id: true, name: true, email: true, phone: true } },
+                    },
                 },
             },
         }),
@@ -279,17 +389,29 @@ const getAllPayments = async (query) => {
 const getSinglePayment = async (paymentId, user) => {
     const payment = await prisma_1.prisma.payment.findUnique({
         where: { id: paymentId },
-        include: { emergencyRequest: { include: { caller: true } } },
+        include: {
+            emergencyRequest: {
+                include: {
+                    caller: {
+                        select: { id: true, name: true, email: true, phone: true, role: true, profileImage: true },
+                    },
+                },
+            },
+        },
     });
     if (!payment)
         throw new AppError_1.AppError(http_status_1.default.NOT_FOUND, "Payment not found");
     if (user.role === "USER" && payment.emergencyRequest.callerId !== user.userId) {
         throw new AppError_1.AppError(http_status_1.default.FORBIDDEN, "You are not allowed to view this payment");
     }
+    if (user.role === "ADMIN" && user.isDemo && !(0, demoAccountPolicy_1.isDemoEmail)(payment.emergencyRequest.caller.email)) {
+        throw new AppError_1.AppError(http_status_1.default.NOT_FOUND, "Payment not found");
+    }
     return payment;
 };
 exports.PaymentService = {
     initiatePayment,
+    confirmCashPayment,
     executeBkashPaymentFlow,
     handleBkashFailOrCancel,
     handleSslCommerzIpn,

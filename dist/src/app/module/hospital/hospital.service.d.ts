@@ -15,7 +15,7 @@ declare const createHospital: (payload: Prisma.HospitalCreateInput, adminId: str
     createdAt: Date;
     updatedAt: Date;
 }>;
-declare const getAllHospitals: (query: IQuery, activeOnly?: boolean) => Promise<{
+declare const getAllHospitals: (query: IQuery, activeOnly?: boolean, isDemo?: boolean) => Promise<{
     data: {
         id: string;
         name: string;
@@ -38,7 +38,7 @@ declare const getAllHospitals: (query: IQuery, activeOnly?: boolean) => Promise<
         totalPages: number;
     };
 }>;
-declare const getSingleHospital: (id: string) => Promise<{
+declare const getSingleHospital: (id: string, isDemo?: boolean) => Promise<{
     id: string;
     name: string;
     address: string;

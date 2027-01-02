@@ -1,6 +1,6 @@
 import type { IQuery } from "../../interfaces";
 import type { RequestUser } from "../../middleware/checkAuth";
-import type { IBkashExecutePayload, IInitiatePaymentPayload } from "./payment.interface";
+import type { IBkashExecutePayload, IConfirmCashPaymentPayload, IInitiatePaymentPayload } from "./payment.interface";
 declare const initiatePayment: (user: RequestUser, payload: IInitiatePaymentPayload) => Promise<{
     gateway: "BKASH";
     bkashURL: any;
@@ -11,6 +11,33 @@ declare const initiatePayment: (user: RequestUser, payload: IInitiatePaymentPayl
     paymentID?: undefined;
     gateway: "SSLCOMMERZ";
     GatewayPageURL: string;
+}>;
+declare const confirmCashPayment: (driverUser: RequestUser, payload: IConfirmCashPaymentPayload) => Promise<{
+    id: string;
+    gateway: import("../../../../prisma/generated/prisma/enums").PaymentGateway;
+    status: import("../../../../prisma/generated/prisma/enums").PaymentStatus;
+    amount: import("@prisma/client-runtime-utils").Decimal;
+    currency: string;
+    merchantInvoiceNumber: string;
+    bkashPaymentId: string | null;
+    bkashTrxId: string | null;
+    sslTranId: string | null;
+    sslValId: string | null;
+    sslCardType: string | null;
+    sslBankTranId: string | null;
+    payerName: string | null;
+    payerEmail: string | null;
+    payerPhone: string | null;
+    paidAt: Date | null;
+    gatewayInitResponse: import("@prisma/client/runtime/client").JsonValue | null;
+    gatewayVerifyResponse: import("@prisma/client/runtime/client").JsonValue | null;
+    failureReason: string | null;
+    refundAmount: import("@prisma/client-runtime-utils").Decimal | null;
+    refundReason: string | null;
+    refundedAt: Date | null;
+    emergencyRequestId: string;
+    createdAt: Date;
+    updatedAt: Date;
 }>;
 declare const executeBkashPaymentFlow: (payload: IBkashExecutePayload) => Promise<{
     id: string;
@@ -161,12 +188,14 @@ declare const getMyPayments: (user: RequestUser, query: IQuery) => Promise<{
         totalPages: number;
     };
 }>;
-declare const getAllPayments: (query: IQuery) => Promise<{
+declare const getAllPayments: (query: IQuery, isDemo?: boolean) => Promise<{
     data: ({
         emergencyRequest: {
             caller: {
                 email: string;
+                id: string;
                 name: string;
+                phone: string | null;
             };
             id: string;
             pickupAddress: string;
@@ -209,22 +238,12 @@ declare const getAllPayments: (query: IQuery) => Promise<{
 declare const getSinglePayment: (paymentId: string, user: RequestUser) => Promise<{
     emergencyRequest: {
         caller: {
+            email: string;
             id: string;
             name: string;
-            email: string;
             phone: string | null;
             profileImage: string | null;
-            password: string | null;
-            googleId: string | null;
-            authProvider: import("../../../../prisma/generated/prisma/enums").AuthProvider;
-            emailVerified: boolean;
             role: import("../../../../prisma/generated/prisma/enums").Role;
-            status: import("../../../../prisma/generated/prisma/enums").UserStatus;
-            needPasswordChange: boolean;
-            isDeleted: boolean;
-            deletedAt: Date | null;
-            createdAt: Date;
-            updatedAt: Date;
         };
     } & {
         id: string;
@@ -289,6 +308,7 @@ declare const getSinglePayment: (paymentId: string, user: RequestUser) => Promis
 }>;
 export declare const PaymentService: {
     initiatePayment: typeof initiatePayment;
+    confirmCashPayment: typeof confirmCashPayment;
     executeBkashPaymentFlow: typeof executeBkashPaymentFlow;
     handleBkashFailOrCancel: typeof handleBkashFailOrCancel;
     handleSslCommerzIpn: typeof handleSslCommerzIpn;

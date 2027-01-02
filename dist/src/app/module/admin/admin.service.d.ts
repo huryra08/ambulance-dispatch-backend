@@ -1,7 +1,7 @@
 import type { IQuery } from "../../interfaces";
 import { UserStatus } from "../../../../prisma/generated/prisma/client";
 import type { IAssignAmbulancePayload } from "../emergencyRequest/emergencyRequest.interface";
-declare const getDashboardStats: () => Promise<{
+declare const getDashboardStats: (isDemo?: boolean) => Promise<{
     totalUsers: number;
     totalDrivers: number;
     totalAmbulances: number;
@@ -19,9 +19,10 @@ declare const getDashboardStats: () => Promise<{
         count: number;
     }[];
 }>;
-declare const getDispatchDashboard: (query: IQuery) => Promise<{
+declare const getDispatchDashboard: (query: IQuery, isDemo?: boolean) => Promise<{
     requests: ({
         caller: {
+            email: string;
             id: string;
             name: string;
             phone: string | null;
@@ -63,6 +64,7 @@ declare const getDispatchDashboard: (query: IQuery) => Promise<{
     availableAmbulances: ({
         driver: ({
             user: {
+                email: string;
                 id: string;
                 name: string;
                 phone: string | null;
@@ -137,6 +139,7 @@ declare const assignAmbulance: (requestId: string, adminId: string, payload: IAs
     };
     driver: ({
         user: {
+            email: string;
             id: string;
             name: string;
             phone: string | null;
@@ -236,12 +239,13 @@ declare const assignAmbulance: (requestId: string, adminId: string, payload: IAs
     createdAt: Date;
     updatedAt: Date;
 }>;
-declare const getAuditLogs: (query: IQuery) => Promise<{
+declare const getAuditLogs: (query: IQuery, isDemo?: boolean) => Promise<{
     data: ({
         actor: {
             email: string;
             id: string;
             name: string;
+            phone: string | null;
             role: import("../../../../prisma/generated/prisma/enums").Role;
         } | null;
     } & {
@@ -261,7 +265,7 @@ declare const getAuditLogs: (query: IQuery) => Promise<{
         totalPages: number;
     };
 }>;
-declare const getAllUsers: (query: IQuery) => Promise<{
+declare const getAllUsers: (query: IQuery, isDemo?: boolean) => Promise<{
     data: {
         id: string;
         name: string;

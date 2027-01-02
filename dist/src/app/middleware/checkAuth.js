@@ -10,6 +10,7 @@ const prisma_1 = require("../lib/prisma");
 const AppError_1 = require("../utils/AppError");
 const catchAsync_1 = require("../utils/catchAsync");
 const jwt_1 = require("../utils/jwt");
+const demoAccountPolicy_1 = require("./demoAccountPolicy");
 const auth = (...requiredRoles) => {
     return (0, catchAsync_1.catchAsync)(async (req, _res, next) => {
         const authHeader = req.headers.authorization;
@@ -36,7 +37,13 @@ const auth = (...requiredRoles) => {
         if (user.status === "BLOCKED") {
             throw new AppError_1.AppError(http_status_1.default.FORBIDDEN, "Your account has been blocked. Please contact support.");
         }
-        req.user = { email, name, userId, role };
+        req.user = {
+            email,
+            name,
+            userId,
+            role,
+            isDemo: (0, demoAccountPolicy_1.isDemoEmail)(user.email),
+        };
         next();
     });
 };

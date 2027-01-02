@@ -10,5 +10,8 @@ export declare const PaymentValidation: {
     BkashExecuteZodSchema: z.ZodObject<{
         paymentID: z.ZodString;
     }, z.core.$strip>;
+    ConfirmCashPaymentZodSchema: z.ZodObject<{
+        emergencyRequestId: z.ZodString;
+    }, z.core.$strip>;
 };
 //# sourceMappingURL=payment.validation.d.ts.map

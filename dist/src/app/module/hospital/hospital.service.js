@@ -9,6 +9,7 @@ const auditLog_1 = require("../../lib/auditLog");
 const prisma_1 = require("../../lib/prisma");
 const AppError_1 = require("../../utils/AppError");
 const pagination_1 = require("../../utils/pagination");
+const demoAccountPolicy_1 = require("../../middleware/demoAccountPolicy");
 const createHospital = async (payload, adminId) => {
     const hospital = await prisma_1.prisma.hospital.create({ data: payload });
     await (0, auditLog_1.writeAuditLog)({
@@ -20,9 +21,19 @@ const createHospital = async (payload, adminId) => {
     });
     return hospital;
 };
-const getAllHospitals = async (query, activeOnly = false) => {
+const getAllHospitals = async (query, activeOnly = false, isDemo = false) => {
     const { page, limit, skip, sortBy, sortOrder } = (0, pagination_1.buildPagination)(query);
     const where = { isDeleted: false };
+    if (isDemo) {
+        where.AND = [
+            {
+                OR: [
+                    { emergencyRequests: { some: { caller: { email: demoAccountPolicy_1.demoEmailFilter } } } },
+                    { ambulances: { some: { driver: { is: { user: { is: { email: demoAccountPolicy_1.demoEmailFilter } } } } } } },
+                ],
+            },
+        ];
+    }
     if (activeOnly) {
         where.isActive = true;
     }
@@ -41,8 +52,20 @@ const getAllHospitals = async (query, activeOnly = false) => {
     ]);
     return { data: hospitals, meta: (0, pagination_1.buildMeta)(page, limit, total) };
 };
-const getSingleHospital = async (id) => {
-    const hospital = await prisma_1.prisma.hospital.findUnique({ where: { id } });
+const getSingleHospital = async (id, isDemo = false) => {
+    const hospital = await prisma_1.prisma.hospital.findFirst({
+        where: {
+            id,
+            ...(isDemo
+                ? {
+                    OR: [
+                        { emergencyRequests: { some: { caller: { email: demoAccountPolicy_1.demoEmailFilter } } } },
+                        { ambulances: { some: { driver: { is: { user: { is: { email: demoAccountPolicy_1.demoEmailFilter } } } } } } },
+                    ],
+                }
+                : {}),
+        },
+    });
     if (!hospital || hospital.isDeleted) {
         throw new AppError_1.AppError(http_status_1.default.NOT_FOUND, "Hospital not found");
     }

@@ -4,6 +4,7 @@ exports.AuthRoutes = void 0;
 const express_1 = require("express");
 //import { Role } from "../../../generated/prisma";
 const checkAuth_1 = require("../../middleware/checkAuth");
+const demoAccountPolicy_1 = require("../../middleware/demoAccountPolicy");
 const rateLimiter_1 = require("../../middleware/rateLimiter");
 const validateRequest_1 = require("../../middleware/validateRequest");
 const auth_controller_1 = require("./auth.controller");
@@ -17,8 +18,8 @@ router.post("/google", rateLimiter_1.strictRateLimiter, (0, validateRequest_1.va
 router.get("/me", (0, checkAuth_1.auth)(enums_1.Role.USER, enums_1.Role.DRIVER, enums_1.Role.ADMIN), auth_controller_1.AuthController.getMe);
 router.post("/refresh-token", auth_controller_1.AuthController.refreshToken);
 router.post("/logout", auth_controller_1.AuthController.logout);
-router.post("/forgot-password", rateLimiter_1.strictRateLimiter, (0, validateRequest_1.validateRequest)(auth_validation_1.AuthValidation.ForgotPasswordZodSchema), auth_controller_1.AuthController.forgotPassword);
-router.post("/reset-password", rateLimiter_1.strictRateLimiter, (0, validateRequest_1.validateRequest)(auth_validation_1.AuthValidation.ResetPasswordZodSchema), auth_controller_1.AuthController.resetPassword);
-router.patch("/change-password", (0, checkAuth_1.auth)(enums_1.Role.USER, enums_1.Role.DRIVER, enums_1.Role.ADMIN), (0, validateRequest_1.validateRequest)(auth_validation_1.AuthValidation.ChangePasswordZodSchema), auth_controller_1.AuthController.changePassword);
+router.post("/forgot-password", rateLimiter_1.strictRateLimiter, demoAccountPolicy_1.demoAccountPolicy, (0, validateRequest_1.validateRequest)(auth_validation_1.AuthValidation.ForgotPasswordZodSchema), auth_controller_1.AuthController.forgotPassword);
+router.post("/reset-password", rateLimiter_1.strictRateLimiter, demoAccountPolicy_1.demoAccountPolicy, (0, validateRequest_1.validateRequest)(auth_validation_1.AuthValidation.ResetPasswordZodSchema), auth_controller_1.AuthController.resetPassword);
+router.patch("/change-password", (0, checkAuth_1.auth)(enums_1.Role.USER, enums_1.Role.DRIVER, enums_1.Role.ADMIN), demoAccountPolicy_1.demoAccountPolicy, (0, validateRequest_1.validateRequest)(auth_validation_1.AuthValidation.ChangePasswordZodSchema), auth_controller_1.AuthController.changePassword);
 exports.AuthRoutes = router;
 //# sourceMappingURL=auth.route.js.map

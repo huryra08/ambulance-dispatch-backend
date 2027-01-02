@@ -18,7 +18,7 @@ const createDriver = (0, catchAsync_1.catchAsync)(async (req, res) => {
     });
 });
 const getAllDrivers = (0, catchAsync_1.catchAsync)(async (req, res) => {
-    const result = await driver_service_1.DriverService.getAllDrivers(req.query);
+    const result = await driver_service_1.DriverService.getAllDrivers(req.query, req.user?.isDemo ?? false);
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,
@@ -37,7 +37,7 @@ const getSingleDriver = (0, catchAsync_1.catchAsync)(async (req, res) => {
             data: undefined
         });
     }
-    const result = await driver_service_1.DriverService.getSingleDriver(driverId);
+    const result = await driver_service_1.DriverService.getSingleDriver(driverId, req.user?.isDemo ?? false);
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,

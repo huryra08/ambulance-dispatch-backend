@@ -68,7 +68,7 @@ declare const createAmbulance: (payload: ICreateAmbulancePayload, adminId: strin
     driverId: string | null;
     homeHospitalId: string | null;
 }>;
-declare const getAllAmbulances: (query: IQuery) => Promise<{
+declare const getAllAmbulances: (query: IQuery, isDemo?: boolean) => Promise<{
     data: ({
         driver: ({
             user: {
@@ -144,7 +144,7 @@ declare const getAllAmbulances: (query: IQuery) => Promise<{
         totalPages: number;
     };
 }>;
-declare const getSingleAmbulance: (id: string) => Promise<{
+declare const getSingleAmbulance: (id: string, isDemo?: boolean) => Promise<{
     driver: ({
         user: {
             id: string;

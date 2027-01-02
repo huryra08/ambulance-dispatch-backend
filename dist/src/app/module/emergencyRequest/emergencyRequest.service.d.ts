@@ -25,6 +25,7 @@ declare const createRequest: (callerId: string, payload: ICreateEmergencyRequest
     };
     driver: ({
         user: {
+            email: string;
             id: string;
             name: string;
             phone: string | null;
@@ -124,7 +125,7 @@ declare const createRequest: (callerId: string, payload: ICreateEmergencyRequest
     createdAt: Date;
     updatedAt: Date;
 }>;
-declare const getAllRequests: (query: IQuery) => Promise<{
+declare const getAllRequests: (query: IQuery, isDemo?: boolean) => Promise<{
     data: ({
         ambulance: {
             id: string;
@@ -149,6 +150,7 @@ declare const getAllRequests: (query: IQuery) => Promise<{
         };
         driver: ({
             user: {
+                email: string;
                 id: string;
                 name: string;
                 phone: string | null;
@@ -280,6 +282,7 @@ declare const getMyRequests: (callerId: string, query: IQuery) => Promise<{
         };
         driver: ({
             user: {
+                email: string;
                 id: string;
                 name: string;
                 phone: string | null;
@@ -410,6 +413,7 @@ declare const getDriverAssignedRequests: (userId: string) => Promise<({
     };
     driver: ({
         user: {
+            email: string;
             id: string;
             name: string;
             phone: string | null;
@@ -509,7 +513,7 @@ declare const getDriverAssignedRequests: (userId: string) => Promise<({
     createdAt: Date;
     updatedAt: Date;
 })[]>;
-declare const getSingleRequest: (id: string) => Promise<{
+declare const getSingleRequest: (id: string, isDemo?: boolean) => Promise<{
     ambulance: {
         id: string;
         plateNumber: string;
@@ -533,6 +537,7 @@ declare const getSingleRequest: (id: string) => Promise<{
     };
     driver: ({
         user: {
+            email: string;
             id: string;
             name: string;
             phone: string | null;
@@ -656,6 +661,7 @@ declare const assignAmbulance: (requestId: string, adminId: string, payload: IAs
     };
     driver: ({
         user: {
+            email: string;
             id: string;
             name: string;
             phone: string | null;
@@ -782,6 +788,7 @@ declare const updateStatus: (requestId: string, actor: {
     };
     driver: ({
         user: {
+            email: string;
             id: string;
             name: string;
             phone: string | null;
@@ -905,6 +912,7 @@ declare const updateDestination: (requestId: string, driverUserId: string, paylo
     };
     driver: ({
         user: {
+            email: string;
             id: string;
             name: string;
             phone: string | null;
@@ -1031,6 +1039,7 @@ declare const cancelRequest: (requestId: string, actor: {
     };
     driver: ({
         user: {
+            email: string;
             id: string;
             name: string;
             phone: string | null;

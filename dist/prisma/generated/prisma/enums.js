@@ -70,7 +70,8 @@ exports.RequestStatus = {
 };
 exports.PaymentGateway = {
     BKASH: 'BKASH',
-    SSLCOMMERZ: 'SSLCOMMERZ'
+    SSLCOMMERZ: 'SSLCOMMERZ',
+    CASH: 'CASH'
 };
 exports.PaymentStatus = {
     PENDING: 'PENDING',

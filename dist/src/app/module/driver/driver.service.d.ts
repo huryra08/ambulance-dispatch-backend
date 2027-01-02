@@ -42,7 +42,7 @@ declare const createDriver: (payload: ICreateDriverPayload) => Promise<{
     updatedAt: Date;
     userId: string;
 }>;
-declare const getAllDrivers: (query: IQuery) => Promise<{
+declare const getAllDrivers: (query: IQuery, isDemo?: boolean) => Promise<{
     data: ({
         ambulance: {
             id: string;
@@ -102,7 +102,7 @@ declare const getAllDrivers: (query: IQuery) => Promise<{
         totalPages: number;
     };
 }>;
-declare const getSingleDriver: (driverId: string) => Promise<{
+declare const getSingleDriver: (driverId: string, isDemo?: boolean) => Promise<{
     ambulance: {
         id: string;
         plateNumber: string;

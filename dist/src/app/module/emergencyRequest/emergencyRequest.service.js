@@ -11,9 +11,10 @@ const notify_1 = require("../../lib/notify");
 const prisma_1 = require("../../lib/prisma");
 const AppError_1 = require("../../utils/AppError");
 const pagination_1 = require("../../utils/pagination");
+const demoAccountPolicy_1 = require("../../middleware/demoAccountPolicy");
 const INCLUDE = {
     caller: { select: { id: true, name: true, email: true, phone: true } },
-    driver: { include: { user: { select: { id: true, name: true, phone: true } } } },
+    driver: { include: { user: { select: { id: true, name: true, email: true, phone: true } } } },
     ambulance: true,
     hospital: true,
     payment: true,
@@ -54,9 +55,11 @@ const createRequest = async (callerId, payload) => {
     });
     return request;
 };
-const getAllRequests = async (query) => {
+const getAllRequests = async (query, isDemo = false) => {
     const { page, limit, skip, sortBy, sortOrder } = (0, pagination_1.buildPagination)(query);
     const where = { isDeleted: false };
+    if (isDemo)
+        where.caller = { email: demoAccountPolicy_1.demoEmailFilter };
     if (query.status)
         where.status = query.status;
     if (query.priority)
@@ -111,8 +114,11 @@ const getDriverAssignedRequests = async (userId) => {
         include: INCLUDE,
     });
 };
-const getSingleRequest = async (id) => {
-    const request = await prisma_1.prisma.emergencyRequest.findUnique({ where: { id }, include: INCLUDE });
+const getSingleRequest = async (id, isDemo = false) => {
+    const request = await prisma_1.prisma.emergencyRequest.findFirst({
+        where: { id, ...(isDemo ? { caller: { email: demoAccountPolicy_1.demoEmailFilter } } : {}) },
+        include: INCLUDE,
+    });
     if (!request || request.isDeleted) {
         throw new AppError_1.AppError(http_status_1.default.NOT_FOUND, "Emergency request not found");
     }

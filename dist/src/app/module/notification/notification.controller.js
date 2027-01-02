@@ -10,7 +10,7 @@ const sendResponse_1 = require("../../utils/sendResponse");
 const notification_service_1 = require("./notification.service");
 const getMyNotifications = (0, catchAsync_1.catchAsync)(async (req, res) => {
     const user = req.user;
-    const result = await notification_service_1.NotificationService.getMyNotifications(user.userId, req.query);
+    const result = await notification_service_1.NotificationService.getMyNotifications(user.userId, req.query, user.isDemo && user.role === "ADMIN");
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,

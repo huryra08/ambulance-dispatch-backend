@@ -18,6 +18,15 @@ const initiatePayment = (0, catchAsync_1.catchAsync)(async (req, res) => {
         data: result,
     });
 });
+const confirmCashPayment = (0, catchAsync_1.catchAsync)(async (req, res) => {
+    const result = await payment_service_1.PaymentService.confirmCashPayment(req.user, req.body);
+    (0, sendResponse_1.sendResponse)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Cash payment confirmed successfully",
+        data: result,
+    });
+});
 const bkashExecute = (0, catchAsync_1.catchAsync)(async (req, res) => {
     const result = await payment_service_1.PaymentService.executeBkashPaymentFlow(req.body);
     (0, sendResponse_1.sendResponse)(res, {
@@ -82,7 +91,7 @@ const getMyPayments = (0, catchAsync_1.catchAsync)(async (req, res) => {
     });
 });
 const getAllPayments = (0, catchAsync_1.catchAsync)(async (req, res) => {
-    const result = await payment_service_1.PaymentService.getAllPayments(req.query);
+    const result = await payment_service_1.PaymentService.getAllPayments(req.query, req.user?.isDemo ?? false);
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,
@@ -113,6 +122,7 @@ const getSinglePayment = (0, catchAsync_1.catchAsync)(async (req, res) => {
 });
 exports.PaymentController = {
     initiatePayment,
+    confirmCashPayment,
     bkashExecute,
     bkashCallback,
     sslCommerzSuccess,

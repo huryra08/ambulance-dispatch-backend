@@ -5,6 +5,7 @@ export interface RequestUser {
     name: string;
     userId: string;
     role: Role;
+    isDemo: boolean;
 }
 declare global {
     namespace Express {

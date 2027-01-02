@@ -9,7 +9,7 @@ const catchAsync_1 = require("../../utils/catchAsync");
 const sendResponse_1 = require("../../utils/sendResponse");
 const admin_service_1 = require("./admin.service");
 const getDashboardStats = (0, catchAsync_1.catchAsync)(async (_req, res) => {
-    const result = await admin_service_1.AdminService.getDashboardStats();
+    const result = await admin_service_1.AdminService.getDashboardStats(_req.user?.isDemo ?? false);
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,
@@ -18,7 +18,7 @@ const getDashboardStats = (0, catchAsync_1.catchAsync)(async (_req, res) => {
     });
 });
 const getDispatchDashboard = (0, catchAsync_1.catchAsync)(async (req, res) => {
-    const result = await admin_service_1.AdminService.getDispatchDashboard(req.query);
+    const result = await admin_service_1.AdminService.getDispatchDashboard(req.query, req.user?.isDemo ?? false);
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,
@@ -47,7 +47,7 @@ const assignAmbulance = (0, catchAsync_1.catchAsync)(async (req, res) => {
     });
 });
 const getAuditLogs = (0, catchAsync_1.catchAsync)(async (req, res) => {
-    const result = await admin_service_1.AdminService.getAuditLogs(req.query);
+    const result = await admin_service_1.AdminService.getAuditLogs(req.query, req.user?.isDemo ?? false);
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,
@@ -57,7 +57,7 @@ const getAuditLogs = (0, catchAsync_1.catchAsync)(async (req, res) => {
     });
 });
 const getAllUsers = (0, catchAsync_1.catchAsync)(async (req, res) => {
-    const result = await admin_service_1.AdminService.getAllUsers(req.query);
+    const result = await admin_service_1.AdminService.getAllUsers(req.query, req.user?.isDemo ?? false);
     (0, sendResponse_1.sendResponse)(res, {
         statusCode: http_status_1.default.OK,
         success: true,

@@ -14,6 +14,7 @@ const AppError_1 = require("../../utils/AppError");
 const pagination_1 = require("../../utils/pagination");
 const enums_1 = require("../../../../prisma/generated/prisma/enums");
 const cloudinary_1 = require("../../lib/cloudinary");
+const demoAccountPolicy_1 = require("../../middleware/demoAccountPolicy");
 /**
  * ADMIN creates a driver account: a User (role=DRIVER) plus its
  * DriverProfile, in a single transaction.
@@ -67,9 +68,11 @@ const createDriver = async (payload) => {
     });
     return driver;
 };
-const getAllDrivers = async (query) => {
+const getAllDrivers = async (query, isDemo = false) => {
     const { page, limit, skip, sortBy, sortOrder } = (0, pagination_1.buildPagination)(query);
     const where = { isDeleted: false };
+    if (isDemo)
+        where.user = { email: demoAccountPolicy_1.demoEmailFilter };
     if (query.verificationStatus) {
         where.verificationStatus = query.verificationStatus;
     }
@@ -95,9 +98,12 @@ const getAllDrivers = async (query) => {
     ]);
     return { data: drivers, meta: (0, pagination_1.buildMeta)(page, limit, total) };
 };
-const getSingleDriver = async (driverId) => {
+const getSingleDriver = async (driverId, isDemo = false) => {
     const driver = await prisma_1.prisma.driverProfile.findUnique({
-        where: { id: driverId },
+        where: {
+            id: driverId,
+            ...(isDemo ? { user: { email: demoAccountPolicy_1.demoEmailFilter } } : {}),
+        },
         include: { user: { omit: { password: true } }, ambulance: true },
     });
     if (!driver || driver.isDeleted) {

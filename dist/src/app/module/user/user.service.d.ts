@@ -18,7 +18,7 @@ declare const updateMyProfile: (userId: string, payload: {
     createdAt: Date;
     updatedAt: Date;
 }>;
-declare const getMyNotifications: (userId: string) => Promise<{
+declare const getMyNotifications: (userId: string, isDemoAdmin?: boolean) => Promise<{
     id: string;
     type: import("../../../../prisma/generated/prisma/enums").NotificationType;
     title: string;
